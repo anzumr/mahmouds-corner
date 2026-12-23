@@ -1,3 +1,5 @@
+import { at } from './url';
+
 /** Every fact about the business lives here. Leave a value null (or a list empty) until it is confirmed: whatever depends on it stays hidden. */
 export type Link = { label: string; href: string; /** A logo in src/assets/brands, or 'logo' for the truck's own. */ icon?: string };
 /** Hours on the 24-hour clock; 24 is midnight. */
@@ -48,8 +50,8 @@ export const site: Site = {
     { label: 'Facebook', icon: 'facebook', href: 'https://www.facebook.com/34halalfood' },
     { label: 'Yelp', icon: 'yelp', href: 'https://www.yelp.com/biz/mahmouds-corner-astoria' },
   ],
-  menuPath: '/menu/',
-  visitPath: '/visit/',
+  menuPath: at('/menu/'),
+  visitPath: at('/visit/'),
 };
 
 const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;

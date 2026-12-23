@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { decideMode, readSeen, writeSeen } from '../../src/intro/visit';
 import { FrameMonitor } from '../../src/intro/health';
@@ -62,4 +62,11 @@ describe('business details for search engines', () => {
 describe('outside links', () => {
   it('each have a logo', () => { for (const l of [...real.delivery, ...real.profiles]) expect(l.icon === 'logo' || existsSync(`src/assets/brands/${l.icon}.svg`), l.label).toBe(true); });
   it('are secure and carry no tracking codes', () => { for (const l of [...real.delivery, ...real.profiles]) { expect(l.href).toMatch(/^https:/); expect(l.href, l.label).not.toMatch(/utm_|rwg_token|fbclid|gclid/); } });
+});
+
+describe('links inside the site', () => {
+  it('go through at(), so they also work from a folder such as GitHub Pages uses', () => {
+    const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter(f => /\.(astro|css)$/.test(f));
+    expect(files.length).toBeGreaterThan(10); expect(files.filter(f => /(href|src|srcset|action)="\/|url\(["']?\//.test(readFileSync(`src/${f}`, 'utf8')))).toEqual([]);
+  });
 });

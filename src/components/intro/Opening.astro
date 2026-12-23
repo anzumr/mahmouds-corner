@@ -2,6 +2,7 @@
 /** The opening scene. Default CSS is the finished pose, so the page is complete even if no animation ever runs. */
 import '../../styles/intro.css';
 import { actions, type Site, unbroken } from '../../config/site';
+import { at } from '../../config/url';
 import Street from './Street.astro';
 import Truck from './Truck.astro';
 interface Props { site: Site }
@@ -10,7 +11,7 @@ const [first, ...rest] = site.name.split(' ');
 ---
 <section class="stage" id="stage" aria-label="Welcome">
   <h1 class="sr">{site.name}</h1>
-  <picture class="poster"><source media="(max-aspect-ratio: 17/20)" srcset="/poster-tall.webp" /><img src="/poster-wide.webp" alt="" loading="lazy" /></picture>
+  <picture class="poster"><source media="(max-aspect-ratio: 17/20)" srcset={at('/poster-tall.webp')} /><img src={at('/poster-wide.webp')} alt="" loading="lazy" /></picture>
   <div class="world" id="world">
     <Street />
     <Truck />

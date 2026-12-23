@@ -2,12 +2,13 @@
 import Logo from '../components/page/Logo.astro';
 import Base from '../layouts/Base.astro';
 import { site } from '../config/site';
+import { at } from '../config/url';
 ---
 <Base title="Page not found: Mahmoud’s Corner" description="This page does not exist." theme="#86C6F4">
   <main>
     <Logo />
     <h1>There’s no page at this address</h1>
-    <p>{site.menuPath && <a class="btn" href={site.menuPath}>See the menu</a>}<a class="btn" href="/">Home page</a></p>
+    <p>{site.menuPath && <a class="btn" href={site.menuPath}>See the menu</a>}<a class="btn" href={at('/')}>Home page</a></p>
   </main>
 </Base>
 <style>

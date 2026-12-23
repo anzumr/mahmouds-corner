@@ -1,11 +1,12 @@
 ---
 import Logo from './Logo.astro';
+import { at } from '../../config/url';
 import type { Link } from '../../config/site';
 interface Props { name: string; label: string; links: (Link & { /** Only where there is room; the page's own buttons cover it elsewhere. */ wide?: boolean })[]; action: Link }
 const { name, label, links, action } = Astro.props;
 ---
 <header class="top">
-  <a class="home" href="/" aria-label={`${name}, home page`}><Logo /></a>
+  <a class="home" href={at('/')} aria-label={`${name}, home page`}><Logo /></a>
   <nav aria-label={label}>{links.map(l => <a class:list={[l.wide && 'wide']} href={l.href}>{l.label}</a>)}</nav>
   <a class="btn" href={action.href}>{action.label}</a>
 </header>

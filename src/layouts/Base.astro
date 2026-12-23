@@ -2,9 +2,10 @@
 import '../styles/global.css';
 import signFont from '../assets/fonts/overpass-latin-900-normal.woff2?url';
 import ribbonFont from '../assets/fonts/londrina-solid-latin-900-normal.woff2?url';
+import { at } from '../config/url';
 interface Props { title: string; description: string; /** Colour of the phone's browser bar. */ theme?: string }
 const { title, description, theme = '#F7A733' } = Astro.props;
-const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).href : p);
+const abs = (p: string) => (Astro.site ? new URL(at(p), Astro.site).href : at(p));
 ---
 <!doctype html>
 <html lang="en">
@@ -16,7 +17,7 @@ const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).href : p);
     <meta name="theme-color" content={theme} />
     <meta property="og:type" content="website" /><meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:image" content={abs('/share.jpg')} />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="icon" href={at('/favicon.png')} type="image/png" />
     <link rel="preload" as="font" type="font/woff2" href={signFont} crossorigin /><link rel="preload" as="font" type="font/woff2" href={ribbonFont} crossorigin />
     <slot name="head" />
   </head>

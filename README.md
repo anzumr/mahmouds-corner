@@ -37,7 +37,13 @@ The map (`src/components/visit/CornerMap.astro`) is a drawing of this corner. If
 
 Every item and price is in `src/config/menu.ts`, in cents (`1000` is $10). Change it there, run `npm test`, build and deploy. The names and prices match the photo of the board confirmed as current in December 2026.
 
-Set `site` in `astro.config.mjs` to the real domain before launch, or link previews will have no picture.
+## Publishing
+
+Every push to `main` runs the quick checks and puts the site on GitHub Pages (`.github/workflows/pages.yml`). It needs Pages switched on once: Settings > Pages > Source: GitHub Actions. Until then the workflow skips itself. The browser checks do not run there, so run `npm run test:e2e` before pushing.
+
+GitHub Pages serves the site from a folder (`/mahmouds-corner/`). Write links between pages with `at('/menu/')` from `src/config/url.ts`, never a bare `/menu/`; a test checks this. Elsewhere, set `SITE_URL` to the address when building, or link previews will have no picture.
+
+GitHub does not allow Pages as the permanent home of an online business, so move to a regular host at launch.
 
 ## Who sees what
 
