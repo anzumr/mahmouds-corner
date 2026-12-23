@@ -38,7 +38,7 @@ for (const [w, h] of [[320, 568], [390, 844], [768, 1024], [1024, 700], [1440, 9
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(w);
   await expect(page.getByRole('link', { name: 'Call to order' }).filter({ visible: true }).first()).toBeInViewport({ ratio: 1 });
   // no name runs into its price, and nothing tappable is smaller than a fingertip
-  expect(await page.locator('main li').evaluateAll(l => l.filter(e => { const n = e.querySelector('.name'), p = e.querySelector('b'); return n && p && n.getBoundingClientRect().right > p.getBoundingClientRect().left; }).length)).toBe(0);
+  expect(await page.locator('main .rows li').evaluateAll(l => l.filter(e => { const n = e.querySelector('.name'), p = e.querySelector('b'); return n && p && n.getBoundingClientRect().right > p.getBoundingClientRect().left; }).length)).toBe(0);
   expect(await page.locator('a:visible').evaluateAll(l => l.filter(e => e.getBoundingClientRect().height < 44).map(e => e.textContent))).toEqual([]);
   // the last line of the page is not hidden behind the phone's call bar
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
@@ -51,11 +51,9 @@ test('first visit stays under 400 KB', async ({ page }) => {
   await page.goto('/menu/', { waitUntil: 'networkidle' }); expect(bytes / 1024).toBeLessThan(400);
 });
 
-test('both pages say where the truck is, and directions go there', async ({ page }) => {
-  for (const path of ['/?intro=skip', '/menu/']) {
-    await page.goto(path); await expect(page.getByText('34th Ave & Steinway St, Astoria, NY 11103')).toBeVisible();
-    expect(new URL((await page.getByRole('link', { name: 'Find the truck' }).getAttribute('href'))!).searchParams.get('query')).toBe('34th Ave & Steinway St, Astoria, NY 11103');
-  }
+test('Get delivery on the home page lands on the ordering links', async ({ page }) => {
+  await page.goto('/?intro=skip'); await page.getByRole('link', { name: 'Get delivery' }).click(); await page.waitForURL('**/menu/#delivery');
+  for (const d of site.delivery) { const a = page.locator('#delivery').getByRole('link', { name: d.label }); await expect(a).toBeInViewport({ ratio: 1 }); await expect(a).toHaveAttribute('href', d.href); }
 });
 test('a wrong address leads somewhere useful', async ({ page }) => {
   await page.goto('/404.html'); await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

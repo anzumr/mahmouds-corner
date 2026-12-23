@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { decideMode, readSeen, writeSeen } from '../../src/intro/visit';
 import { FrameMonitor } from '../../src/intro/health';
-import { actions, business, type Site } from '../../src/config/site';
+import { actions, business, mapHref, openingTimes, site as real, type Site } from '../../src/config/site';
 
 describe('decideMode', () => {
   const base = { seen: false, reduced: false, saveData: false, force: null };
@@ -27,24 +27,37 @@ describe('FrameMonitor', () => {
   });
 });
 
+const bare: Site = { name: 'x', tagline: 'y', address: null, subway: null, mapsName: "Mahmoud's Cart", registeredAddress: '9 Base Rd', phone: null, hours: [], delivery: [], social: { instagram: 'a', facebook: 'b', yelp: 'c' }, profiles: [], menuPath: null, visitPath: null };
+const full: Site = { ...bare, address: '34th Ave & Steinway St, Astoria, NY 11103', phone: '(212) 555-0123', menuPath: '/menu/', visitPath: '/visit/', delivery: [{ label: 'App', href: 'https://app.test' }],
+  hours: [{ from: 'Monday', to: 'Saturday', open: 11, close: 24 }, { from: 'Sunday', to: 'Sunday', open: 12, close: 21 }], profiles: [{ label: 'P', href: 'https://p.test' }] };
+
 describe('actions', () => {
-  const site: Site = { name: 'x', tagline: 'y', address: null, registeredAddress: '9 Base Rd', phone: null, social: { instagram: 'a', facebook: 'b', yelp: 'c' }, menuPath: null, mapsSearch: "Mahmoud's Corner Queens" };
-  it('offers only the map while there is no menu', () => {
-    const a = actions(site); expect(a.map(x => x.label)).toEqual(['Find the truck']); expect(a[0].primary).toBe(true);
-    expect(a[0].href).toContain("query=Mahmoud's%20Corner%20Queens");
+  const labels = (s: Site, page?: 'home' | 'menu' | 'visit') => actions(s, page).map(a => a.label);
+  it('offers only the map while nothing else is known', () => { expect(labels(bare)).toEqual(['Find the truck']); expect(actions(bare)[0]).toMatchObject({ primary: true, href: mapHref(bare) }); });
+  it('leads with what each page is for', () => {
+    expect(labels(full)).toEqual(['See the menu', 'Get delivery', 'Find the truck', 'Call to order']);
+    expect(labels(full, 'menu')).toEqual(['Call to order', 'Get delivery']); expect(labels(full, 'visit')).toEqual(['Get directions', 'Call to order']);
+    for (const p of ['home', 'menu', 'visit'] as const) expect(actions(full, p).map(a => a.primary)).toEqual(actions(full, p).map((_, i) => i === 0));
   });
-  it('leads with the menu once there is one', () => {
-    const a = actions({ ...site, menuPath: '/menu' }); expect(a.map(x => [x.label, x.primary])).toEqual([['See the menu', true], ['Find the truck', false]]);
-  });
-  it('offers a call once there is a phone number', () => {
-    const a = actions({ ...site, phone: '(212) 555-0123' }); expect(a.map(x => [x.label, x.href.slice(0, 16), x.primary])).toEqual([['Find the truck', 'https://www.goog', true], ['Call to order', 'tel:+12125550123', false]]);
-  });
-  it('never sends people to the registered address', () => expect(actions(site)[0].href).not.toContain('Base'));
-  it('uses the confirmed address when set', () => expect(actions({ ...site, address: '1 Main St' })[0].href).toContain('query=1%20Main%20St'));
+  it('hides delivery until there is an app', () => expect(labels({ ...full, delivery: [] })).not.toContain('Get delivery'));
+  it('dials the number', () => expect(actions(full).at(-1)!.href).toBe('tel:+12125550123'));
+  it('never sends people to the registered address', () => expect(mapHref(full)).not.toContain('Base'));
+  it('asks the map for the name and the corner', () => expect(new URL(mapHref(full)).searchParams.get('query')).toBe("Mahmoud's Cart, 34th Ave & Steinway St, Astoria, NY 11103"));
+});
+
+describe('opening times', () => {
+  it('reads the way people say it', () => expect(openingTimes(full)).toEqual([{ days: 'Monday to Saturday', time: '11 AM to midnight' }, { days: 'Sunday', time: 'noon to 9 PM' }]));
+  it('covers every day of the week exactly once', () => { const b = business(real) as any; expect(b.openingHoursSpecification.flatMap((h: any) => h.dayOfWeek).sort()).toEqual(['Friday', 'Monday', 'Saturday', 'Sunday', 'Thursday', 'Tuesday', 'Wednesday']); });
 });
 
 describe('business details for search engines', () => {
-  const site: Site = { name: 'x', tagline: 'y', address: '34th Ave & Steinway St, Astoria, NY 11103', registeredAddress: '9 Base Rd', phone: '(212) 555-0123', social: { instagram: 'a', facebook: 'b', yelp: 'c' }, menuPath: null, mapsSearch: 'z' };
-  it('splits the address into its parts', () => expect(business(site).address).toMatchObject({ streetAddress: '34th Ave & Steinway St', addressLocality: 'Astoria', addressRegion: 'NY', postalCode: '11103' }));
-  it('leaves out what is not confirmed', () => { const b = business({ ...site, address: null, phone: null }); expect(b).not.toHaveProperty('address'); expect(b).not.toHaveProperty('telephone'); });
+  it('splits the address and lists the hours', () => {
+    const b = business(full) as any; expect(b.address).toMatchObject({ streetAddress: '34th Ave & Steinway St', addressLocality: 'Astoria', addressRegion: 'NY', postalCode: '11103' });
+    expect(b.openingHoursSpecification[0]).toMatchObject({ opens: '11:00', closes: '00:00' }); expect(b.openingHoursSpecification[0].dayOfWeek).toHaveLength(6);
+  });
+  it('leaves out what is not confirmed', () => { for (const k of ['address', 'telephone', 'openingHoursSpecification', 'sameAs']) expect(business(bare)).not.toHaveProperty(k); });
+});
+
+describe('outside links', () => {
+  it('are secure and carry no tracking codes', () => { for (const l of [...real.delivery, ...real.profiles]) { expect(l.href).toMatch(/^https:/); expect(l.href, l.label).not.toMatch(/utm_|rwg_token|fbclid|gclid/); } });
 });

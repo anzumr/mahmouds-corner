@@ -18,5 +18,10 @@ try {
   const head = readFileSync('src/assets/intro/head.webp').toString('base64'), page = await browser.newPage({ viewport: { width: 192, height: 192 } });
   await page.setContent(`<body style="margin:0;background:none"><svg viewBox="-100 -100 200 200" width="192" height="192"><circle r="98" fill="#12304A"/><circle r="93" fill="#FDEE84"/><circle r="74" fill="none" stroke="#E9AE3A" stroke-width="20"/><image href="data:image/webp;base64,${head}" x="-56" y="-90" width="115" height="180"/></svg>`);
   await page.waitForTimeout(200); await sharp(await page.screenshot({ omitBackground: true })).png({ palette: true }).toFile('public/favicon.png');
+  // the parked truck on the visit page
+  const lot = await browser.newPage({ viewport: { width: 1720, height: 1120 } });
+  await lot.goto(`http://localhost:${port}/?intro=skip`); await lot.waitForSelector('html[data-state=done]');
+  await lot.addStyleTag({ content: `*{animation:none!important} html,body,.stage{background:none!important} .world>:not(.truck),.stage>:not(.world),.smoke{display:none!important} .world{transform:translate(90px,330px)!important}` });
+  await lot.waitForTimeout(200); await sharp(await lot.screenshot({ omitBackground: true })).trim().resize({ width: 1400 }).webp({ quality: 84 }).toFile('src/assets/visit/truck.webp');
   await browser.close(); console.log(readdirSync('public').join(' '));
 } finally { try { process.kill(-server.pid); } catch { /* already stopped */ } }

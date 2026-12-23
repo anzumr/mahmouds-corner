@@ -1,6 +1,10 @@
 # Mahmoud's Corner website
 
-A static site with two pages. The home page opens with an animation: the truck pulls up, Mahmoud leans out of the window, his platter gets loaded, and the scene settles. The menu page lists everything on the truck's board; his platter grows into its main picture when you go there.
+A static site with three pages:
+
+- **Home** opens with an animation: the truck pulls up, Mahmoud leans out of the window, his platter gets loaded, and the scene settles.
+- **Menu** lists everything on the truck's board and links to the delivery apps. His platter grows into its main picture when you go there.
+- **Visit** ("Find the truck") has the hours, the corner on a map, the subway and catering.
 
 ## Run it
 
@@ -10,7 +14,7 @@ A static site with two pages. The home page opens with an animation: the truck p
 | `npm run dev` | work on it at http://localhost:4321 |
 | `npm test` | camera, visit, link and menu rules (under a second) |
 | `npm run build` then `npm run test:e2e` | real-browser checks, including every failure case below |
-| `npm run stills` | redraw the fallback pictures, link-preview picture and favicon after changing the art, then build again |
+| `npm run stills` | redraw the fallback pictures, the parked truck, link-preview picture and favicon after changing the art, then build again |
 
 `npm run build` writes the whole site to `dist/`. Any static host can serve it.
 
@@ -18,9 +22,14 @@ A static site with two pages. The home page opens with an animation: the truck p
 
 Everything about the business is in `src/config/site.ts`. A value left `null` hides whatever depends on it.
 
-- `menuPath`: where "See the menu" goes. `null` removes the button.
-- `address`: where the truck parks. Shown on both pages and used for directions. `null` falls back to a map search for the name.
-- `phone`, `registeredAddress`, `social`: copied from the lettering on the truck.
+- `address`: where the truck parks. Shown on every page and used for directions.
+- `hours`: opening hours, on the 24-hour clock (`24` is midnight). They feed the visit page, both footers and what search engines read. The tests check that every day is covered once.
+- `delivery`: the "Order on" tickets under the menu, best one for the truck first. Paste links without anything from the `?utm_…` or `rwg_token` part: those codes credit the order to whoever made the link. The tests refuse them. An empty list hides delivery everywhere.
+- `profiles`: Instagram, Facebook and Yelp links in the footers. `social` holds the names as painted on the truck's door, which only the artwork uses.
+- `phone`: orders and catering. `subway`: a line under the hours, and the station sign on the map.
+- `menuPath`, `visitPath`: `null` removes the links to that page.
+
+The map (`src/components/visit/CornerMap.astro`) is a drawing of this corner. If the truck moves, redraw or remove it.
 
 ### Menu and prices
 
@@ -53,5 +62,5 @@ For testing, `/?intro=play` forces it and `/?intro=skip` skips it.
 - `src/intro/camera.ts`: framing for every screen size. `timeline.ts`: the animation. `boot.ts`: decides, plays, recovers.
 - `src/intro/scenery.ts`: skyline, mural, wheels. Drawn at build time.
 - `src/components/intro/`: street, truck, Mahmoud, platter. `src/styles/intro.css` holds the finished pose; the animation always ends on it.
-- `src/pages/menu.astro`, `src/components/menu/`, `src/styles/menu.css`: the menu page. It ships no JavaScript.
+- `src/pages/menu.astro` and `visit.astro`, with their parts in `src/components/menu/`, `visit/` and `page/` (shared header and footer) and styles in `src/styles/`. Neither page ships JavaScript.
 - `tools/art/`: how the artwork was cut. Run in this order with Python, Pillow, NumPy, SciPy and OpenCV: `refine_logo.py`, `cut_man.py`, `cut_arms.py`, `cut_dish.py`, `cut_sauces.py`, `cut_cones.py`, `flatten_dish.py` (the menu's platter picture). The logo has no arms, so his were drawn onto it with Canva's image tool (`source/arms.png`); `cut_arms.py` keeps the hoodie, arms and hands, matches them to the logo's colours, and leaves the face untouched. `hd/` holds the enlarged originals (made with Real-ESRGAN's `x4plus-anime` model).

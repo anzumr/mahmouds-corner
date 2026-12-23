@@ -6,5 +6,5 @@ const { section: s } = Astro.props;
 <section class="prices" id={s.id}>
   <h2>{s.title}</h2>
   {s.note && <p>{s.note}</p>}
-  <ul>{s.items.map(i => <li><span class="name">{i.name}</span> <i></i><b>{money(i.cents)}</b></li>)}</ul>
+  <ul class="rows">{s.items.map(i => <li><span class="name">{i.name}</span> <i></i><b>{money(i.cents)}</b></li>)}</ul>
 </section>

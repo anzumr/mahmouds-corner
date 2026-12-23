@@ -1,7 +1,7 @@
 ---
 /** The opening scene. Default CSS is the finished pose, so the page is complete even if no animation ever runs. */
 import '../../styles/intro.css';
-import { actions, type Site } from '../../config/site';
+import { actions, type Site, unbroken } from '../../config/site';
 import Street from './Street.astro';
 import Truck from './Truck.astro';
 interface Props { site: Site }
@@ -27,7 +27,7 @@ const [first, ...rest] = site.name.split(' ');
   <button class="replay" id="replay" type="button">Replay</button>
 
   <div class="cta" id="cta">
-    <p>{site.tagline}{site.address && <span>{site.address}</span>}</p>
+    <p>{site.tagline}{site.address && <span>{unbroken(site.address)}</span>}</p>
     <div>{actions(site).map(a => <a class:list={['btn', !a.primary && 'line']} href={a.href}>{a.label}</a>)}</div>
   </div>
 </section>

@@ -1,4 +1,4 @@
-/** Drawn scenery. Runs at build time only: the page ships plain SVG, not this code. Seeded, so every build is identical. */
+/** Drawn scenery. Runs at build time only: the page ships plain SVG, not this code. Seeded, so every build is identical; each drawing starts its own sequence, so pages can share them in any order. */
 let seed = 1983;
 const rnd = (a = 1, b = 0) => { seed = (seed * 16807) % 2147483647; return b + (seed / 2147483647) * (a - b); };
 const pick = <T,>(a: T[]) => a[Math.floor(rnd(a.length))];
@@ -7,6 +7,7 @@ const T = Math.PI * 2;
 
 /** The bottle cap from the logo, centred on 0,0 with radius ~622. Used as the sun and on the truck badge. */
 export function cap(shadow = true): string {
+  seed = 1983;
   const pt = (r: number, a: number) => `${n(Math.cos(a) * r)} ${n(Math.sin(a) * r)}`;
   let edge = '';
   for (let i = 0; i < 44; i++) {
@@ -25,6 +26,7 @@ export function cap(shadow = true): string {
 
 /** Midtown across the river: 4200 x 620, ground at 620. */
 export function manhattan(): string {
+  seed = 1984;
   let d = '';
   for (let x = 0; x < 4200;) { const w = rnd(120, 50), h = rnd(430, 200); d += `M${n(x)} 620V${n(620 - h)}h${n(w)}V620Z`; if (rnd() > 0.7) d += `M${n(x + w / 2 - 2)} ${n(620 - h - 40)}h4v44h-4Z`; x += w + rnd(16, -10); }
   const empire = (x: number) => `M${x} 620V330h22V250h18V190h14V150h10l6-26h4V60h6v64h4l6 26h10v40h14v60h18v80h22V620Z`;
@@ -34,10 +36,11 @@ export function manhattan(): string {
   return `<path fill="#FAB548" d="${d}${empire(1330)}${chrysler(1720)}${slant(2010)}${glass(980)}${glass(2380)}${chrysler(560)}${slant(3100)}"/>`;
 }
 
-/** Queens rooftops: 4400 x 540, ground at 540. */
-export function rooftops(): string {
+/** Queens rooftops: 540 high, ground at 540. */
+export function rooftops(width = 4400): string {
+  seed = 1985;
   let walls = '', trim = '', win = '', lit = '', dark = '';
-  for (let x = 0; x < 4400;) {
+  for (let x = 0; x < width;) {
     const w = rnd(250, 150), h = rnd(500, 250), y = 540 - h, k = pick([0, 1, 2]);
     walls += `M${n(x)} 540V${n(y)}h${n(w)}V540Z`;
     trim += `M${n(x - 7)} ${n(y)}h${n(w + 14)}v9h${n(-w - 14)}ZM${n(x - 3)} ${n(y + 9)}h${n(w + 6)}v6h${n(-w - 6)}Z`;
@@ -73,6 +76,7 @@ export function mural(): string {
 
 /** Brick corner building with a fire escape and awning: 820 x 640. */
 export function cornerBuilding(): string {
+  seed = 1986;
   let br = '', win = '', sill = '', esc = '';
   for (let y = 40; y < 430; y += 13) for (let x = (y / 13) % 2 ? 0 : 16; x < 820; x += 32) if (rnd() > 0.55) br += `M${x} ${y}h28v9h-28Z`;
   for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) {

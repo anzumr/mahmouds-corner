@@ -1,0 +1,39 @@
+---
+/** The corner, drawn with north up. Not to scale. The pin is the logo itself: two street signs on a pole at a corner. */
+import SignLogo from '../page/SignLogo.astro';
+interface Props { name: string; subway: string | null }
+const { name, subway } = Astro.props;
+const TILT = 36; // Steinway St runs north-east
+const avenues = [{ y: -205, t: 'Broadway' }, { y: 0, t: '34th Ave' }, { y: 205, t: '35th Ave' }];
+const streets = [-460, -230, 0, 230, 460];
+/** Buildings along every block edge, so the blocks read as city and not as tiles. */
+const roofs = streets.slice(0, -1).flatMap((x, i) => [-410, -205, 0, 205].flatMap((y, j) => Array.from({ length: 5 }, (_, k) => {
+  const w = 34, at = x + 27 + k * 36, tall = 44 + ((i * 7 + j * 5 + k * 3) % 4) * 7;
+  return `M${at} ${y + 24}h${w}v${tall}h${-w}ZM${at} ${y + 181}h${w}v${-(118 - tall)}h${-w}Z`;
+}))).join('');
+---
+<svg class="map" viewBox="0 0 620 440" role="img" aria-label="Map: the truck is at the corner of 34th Ave and Steinway St, one block from Broadway and one from 35th Ave.">
+  <rect width="620" height="440" fill="#1E2E3B" />
+  <g transform={`translate(270 268) rotate(${TILT})`}>
+    {streets.slice(0, -1).map(x => [-410, -205, 0, 205].map(y => <rect x={x + 21} y={y + 18} width="188" height="169" rx="5" fill="#F7A733" />))}
+    <path d={roofs} fill="#FDD27A" stroke="#E08720" stroke-width="2" />
+    <path d="M-3 -410V-24M3 -410V-24M-3 24V410M3 24V410" stroke="#F2C230" stroke-width="2" />
+    <path d="M-460 0H-26M26 0H460" stroke="#E8EEF1" stroke-width="2.500" stroke-dasharray="14 12" />
+    <g stroke="#E8EEF1" stroke-width="3.500">{[[-19, 1], [15, 1], [-19, 0], [15, 0]].map(([p, across]) => <path d={[-14, -7, 0, 7, 14].map(q => (across ? `M${q} ${p - 5}v14` : `M${p - 5} ${q}h14`)).join('')} />)}</g>
+  </g>
+  <g class="streets" transform={`translate(270 268) rotate(${TILT})`}>
+    {avenues.map(a => <text x={a.y < 0 ? 128 : a.y > 0 ? -122 : -168} y={a.y + 6} text-anchor="middle">{a.t}</text>)}
+    <text transform="translate(6 122) rotate(-90)" text-anchor="middle">Steinway St</text>
+  </g>
+  {subway && (
+    <g class="subway" transform="translate(326 280)">
+      <rect width="268" height="62" rx="5" fill="#111" /><path d="M0 9H268" stroke="#fff" stroke-width="2.500" />
+      <text x="16" y="44">Steinway St</text>
+      <circle cx="194" cy="36" r="17" fill="#FCCC0A" /><text class="line" x="194" y="44.500" fill="#111">R</text>
+      <circle cx="236" cy="36" r="17" fill="#FF6319" /><text class="line" x="236" y="44.500" fill="#111">M</text>
+    </g>
+  )}
+  <ellipse cx="270" cy="269" rx="17" ry="7" fill="#0F1C27" />
+  <path d="M265 268V150h10v118z" fill="#AEBCC6" /><path d="M265 268V150h3.500v118z" fill="#E8EEF1" />
+  <g transform="translate(270 56) scale(.5)"><SignLogo name={name} bare /></g>
+</svg>

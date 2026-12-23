@@ -1,0 +1,18 @@
+---
+/** The road at the bottom of the page. On phones its buttons stay fixed to the bottom of the screen. */
+import { openingTimes, site, type Action, type Link, unbroken } from '../../config/site';
+interface Props { actions: Action[]; more?: Link[] }
+const { actions, more = [] } = Astro.props;
+---
+<footer>
+  <p>
+    <b>{site.tagline}</b>
+    {site.address && <span>{unbroken(site.address)}</span>}
+    {openingTimes(site).map(o => <span>{o.days}, {o.time}</span>)}
+    {site.phone && <span>Orders: {site.phone}</span>}
+  </p>
+  <div class="end">
+    <div class="order">{actions.map(a => <a class:list={['btn', !a.primary && 'line']} href={a.href}>{a.label}</a>)}</div>
+    <div class="more">{[...more, ...site.profiles].map(l => <a href={l.href}>{l.label}</a>)}</div>
+  </div>
+</footer>

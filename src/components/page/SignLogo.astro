@@ -1,9 +1,9 @@
 ---
 /** The logo's two street signs, drawn small. Decorative: the link around it carries the name. */
-interface Props { name: string }
-const [first, ...rest] = Astro.props.name.split(' ');
+interface Props { name: string; /** Only the shapes, to place inside another drawing. */ bare?: boolean }
+const { name, bare } = Astro.props, [first, ...rest] = name.split(' '), Tag = bare ? 'g' : 'svg';
 ---
-<svg class="sign-logo" viewBox="-204 -8 408 226" aria-hidden="true">
+<Tag class="sign-logo" viewBox={bare ? undefined : '-204 -8 408 226'} aria-hidden="true">
   {[{ t: first, y: 58, r: 5, fill: '#49A97B', size: 55 }, { t: rest.join(' '), y: 158, r: -3, fill: '#2C7A56', size: 62 }].map(s => (
     <g transform={`translate(0 ${s.y}) rotate(${s.r})`}>
       <rect x="-186" y="-48" width="372" height="96" rx="15" fill={s.fill} stroke="#1C5239" stroke-width="3" />
@@ -11,4 +11,4 @@ const [first, ...rest] = Astro.props.name.split(' ');
       <text y={s.size * .35} text-anchor="middle" font-size={s.size}>{s.t.toUpperCase()}</text>
     </g>
   ))}
-</svg>
+</Tag>

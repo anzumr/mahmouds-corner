@@ -1,33 +1,12 @@
-/* The page is the side of the truck: blue paint, a steel counter, the board, then the road. */
-:root{--pad:max(20px,calc((100vw - 1240px)/2));--red:#B3261E}
-html{scroll-behavior:smooth;scroll-padding-top:20px;background:var(--road)}
-.top,main{color:var(--navy)}
-a{color:inherit}
-.top :focus-visible{outline-color:var(--navy)}
-
-.top,.counter{padding-inline:var(--pad)}
-.top{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:4px 24px;padding-top:max(14px,env(safe-area-inset-top))}
-.home{display:block;border-radius:10px}
-.sign-logo{display:block;width:158px;height:auto}
-.sign-logo text{font-family:Overpass,sans-serif;font-weight:900;fill:#fff}
-nav{display:flex;gap:4px 6px;margin-left:auto}
-.top .btn{min-height:46px}
-nav a{display:flex;align-items:center;min-height:44px;padding:3px 14px 0;border-radius:8px;font-weight:800;text-decoration:none}
-nav a:hover{background:var(--cap)}
+/* The page is the side of the truck: blue paint, a steel counter, the board, the order tickets, then the road. */
+.prices p{margin:8px 0 0;max-width:46ch}
 
 /* blue paint, with the seams and rivets of the truck's panels */
-.counter{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-template-rows:1fr auto auto 1fr;column-gap:clamp(28px,5vw,84px);padding-top:104px;padding-bottom:58px;
+.counter{position:relative;padding-inline:var(--pad);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-template-rows:1fr auto auto 1fr;column-gap:clamp(28px,5vw,84px);padding-top:104px;padding-bottom:58px;
   background:radial-gradient(circle at 50% 50%,#3D83BA 2.4px,#fff6 2.6px 3.4px,#0000 3.8px) 0 88px/38px 16px repeat-x,linear-gradient(#3D83BA,#3D83BA) 0 106px/100% 2px no-repeat,linear-gradient(#86C6F4,#6BB5EA 30%,#5AA7E0)}
 .counter::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24px;
   background:radial-gradient(circle,#74848F 2.4px,#0000 3px) 0 0/54px 24px,linear-gradient(#F6F9FA,#C3CFD7 45%,#8D9DA9);box-shadow:0 5px 0 #12304A2e}
-h1{grid-row:2;margin:18px 0 12px;font:900 clamp(64px,7.4vw,104px)/.86 Londrina,Impact,sans-serif;color:#fff;letter-spacing:.01em;-webkit-text-stroke:.1em var(--navy);paint-order:stroke fill;text-shadow:.045em .06em 0 var(--navy)}
-h2{margin:0;font:900 clamp(33px,3vw,42px)/1 Londrina,Impact,sans-serif;letter-spacing:.01em}
-
-.prices p{margin:8px 0 0;max-width:46ch}
-.prices ul{list-style:none;margin:10px 0 0;padding:0}
-.prices li{display:flex;align-items:baseline;gap:10px;padding:7px 0 5px;font-size:20px;line-height:1.3;font-weight:800}
-.prices li i{flex:1;min-width:16px;border-bottom:3px dotted;opacity:.38;transform:translateY(-3px)}
-.prices li b{font-weight:900;font-size:22px;font-variant-numeric:tabular-nums}
+.counter h1{grid-row:2;margin:18px 0 12px}
 
 .counter .prices{grid-row:3}
 .plate{position:relative;grid-area:1/2/5;align-self:center;justify-self:center;width:min(100%,82vh,640px);z-index:1;container-type:inline-size}
@@ -42,40 +21,37 @@ h2{margin:0;font:900 clamp(33px,3vw,42px)/1 Londrina,Impact,sans-serif;letter-sp
 
 /* the board */
 .board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px clamp(40px,7vw,120px);padding:64px var(--pad) 72px;background:var(--cap)}
-.board .prices li b{color:var(--red)}
+.board .rows li b{color:var(--red)}
 .second{grid-column:2;grid-row:1/3;display:grid;gap:44px;align-content:start}
 /* like the paper notice taped under the board */
 aside{grid-column:1/3;justify-self:center;padding:16px 26px 12px;background:#fff;box-shadow:0 2px 0 #12304A33;rotate:-.6deg}
 aside p{margin:0;text-wrap:balance}
 
-/* the road */
-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px 40px;padding:58px var(--pad) 40px;color:#fff;
-  background:linear-gradient(#0F1C27 6px,#0000 6px 22px,#F2C230 22px 26px,#0000 26px 32px,#F2C230 32px 36px,#0000 36px),var(--road)}
-footer p{margin:0;display:grid;gap:4px}
-footer p b{font-weight:800;font-size:21px;line-height:1.25;text-wrap:balance}
-.order{display:flex;gap:12px}
+/* order tickets, clipped to the steel rail over the grill */
+.delivery{padding:60px var(--pad) 64px;background:linear-gradient(#6BB5EA,#5AA7E0)}
+.delivery p{margin:8px 0 0;max-width:62ch}
+.tickets{list-style:none;position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:22px;margin:26px 0 0;padding:15px 18px 0}
+.tickets::before{content:"";position:absolute;z-index:1;left:0;right:0;top:0;height:28px;border-radius:5px;background:linear-gradient(#F6F9FA,#C3CFD7 45%,#8D9DA9);box-shadow:0 4px 0 #12304A33}
+.tickets a{display:grid;gap:2px;padding:36px 20px 30px;background:#fff;text-decoration:none;--z:12px;
+  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/var(--z) 100%}
+.tickets b{font:900 clamp(29px,2.7vw,36px)/1 Londrina,Impact,sans-serif}
+.tickets a:hover{background:var(--cap)}
+.tickets li:has(:focus-visible){outline:3px solid var(--navy);outline-offset:4px}
 
 @media(max-width:1020px){
-  .top{column-gap:14px}
-  nav{gap:0}
-  nav a{padding-inline:8px}
-  .top .btn{padding-inline:16px;font-size:17px}
   .plate{align-self:start;margin-top:64px}
 }
 @media(max-width:760px){
-  .top{flex-wrap:wrap;position:static;background:#86C6F4;padding-top:max(12px,env(safe-area-inset-top))}
-  .top .btn{display:none}
-  .sign-logo{width:124px}
-  nav{justify-content:space-between;margin-inline:-6px;width:calc(100% + 12px)}
-  nav a{padding-inline:clamp(3px,1.5vw,6px);font-size:clamp(13.5px,4.1vw,16px)}
+  .top{background:#86C6F4}
   .counter{grid-template:auto auto/minmax(0,1fr);padding-top:12px;padding-bottom:52px;background:linear-gradient(#86C6F4,#6BB5EA 30%,#5AA7E0)}
-  h1{grid-area:1/1;align-self:start;z-index:2;margin:0}
+  .counter h1{grid-area:1/1;align-self:start;z-index:2;margin:0}
   .plate{grid-area:1/1;margin:44px 0 18px;width:min(84%,400px);justify-self:end}
   .counter .prices{grid-area:2/1}
   .board{display:flex;flex-direction:column;padding-block:46px 52px}
-  footer{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
-  .order{position:fixed;z-index:4;left:0;right:0;bottom:0;padding:12px 16px max(12px,env(safe-area-inset-bottom));background:var(--navy)}
-  .order .btn{flex:1;padding-inline:8px;font-size:17px}
+  .delivery{padding-block:44px 50px}
+  .tickets{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding-inline:12px}
+  .tickets a{padding:34px 14px 26px}
+  .tickets li:nth-child(n+3) a{padding-top:22px}
 }
 
 /* one moment: the flags are planted in the food as the page opens */

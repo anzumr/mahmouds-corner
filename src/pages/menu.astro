@@ -1,22 +1,21 @@
 ---
+import '../styles/page.css';
 import '../styles/menu.css';
 import Base from '../layouts/Base.astro';
+import Delivery from '../components/menu/Delivery.astro';
 import Plate from '../components/menu/Plate.astro';
 import Prices from '../components/menu/Prices.astro';
-import SignLogo from '../components/menu/SignLogo.astro';
+import Footer from '../components/page/Footer.astro';
+import Header from '../components/page/Header.astro';
 import { menu } from '../config/menu';
 import { actions, site } from '../config/site';
 const [platters, sandwiches, salads, grill, drinks] = menu;
-/** Someone reading the menu is ready to order, so calling comes first here. */
-const links = actions({ ...site, menuPath: null }).reverse();
+const buttons = actions(site, 'menu');
 const short: Record<string, string> = { platters: 'Platters', salads: 'Salads', grill: 'Grill' };
+const sections = [...menu.map(s => ({ label: short[s.id] ?? s.title, href: `#${s.id}` })), ...(site.delivery.length ? [{ label: 'Delivery', href: '#delivery', wide: true }] : [])];
 ---
-<Base title="Menu and prices: Mahmoud’s Corner" description="Halal rice platters, sandwiches, salads, grill, sides and drinks from the blue truck at 34th Ave and Steinway St in Astoria, Queens, with prices." theme="#86C6F4">
-  <header class="top">
-    <a class="home" href="/" aria-label={`${site.name}, home page`}><SignLogo name={site.name} /></a>
-    <nav aria-label="Menu sections">{menu.map(s => <a href={`#${s.id}`}>{short[s.id] ?? s.title}</a>)}</nav>
-    <a class="btn" href={links[0].href}>{links[0].label}</a>
-  </header>
+<Base title="Menu and prices: Mahmoud’s Corner" description="Halal rice platters, sandwiches, salads, grill, sides and drinks from the blue truck at 34th Ave and Steinway St in Astoria, Queens, with prices and delivery." theme="#86C6F4">
+  <Header name={site.name} label="Menu sections" links={sections} action={buttons[0]} />
   <main>
     <div class="counter">
       <h1>Menu</h1>
@@ -29,9 +28,7 @@ const short: Record<string, string> = { platters: 'Platters', salads: 'Salads', 
       <Prices section={drinks} />
       <aside><p>Prices can change. The board at the window has the last word.</p></aside>
     </div>
+    {site.delivery.length > 0 && <Delivery links={site.delivery} />}
   </main>
-  <footer>
-    <p><b>{site.tagline}</b>{site.address && <span>{site.address}</span>}{site.phone && <span>Pick-up orders: {site.phone}</span>}</p>
-    <div class="order">{links.map((a, i) => <a class:list={['btn', i > 0 && 'line']} href={a.href}>{a.label}</a>)}</div>
-  </footer>
+  <Footer actions={buttons} more={site.visitPath ? [{ label: 'Hours, map and catering', href: site.visitPath }] : []} />
 </Base>

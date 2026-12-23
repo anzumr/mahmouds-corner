@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import sharp from 'sharp';
+import { actions, site } from '../../src/config/site';
 
 type Log = { name: string; at: number; detail?: string };
 /** Records every mc:intro event from the very first moment. */
@@ -9,7 +10,7 @@ const state = (page: Page, s: string, timeout = 15_000) => expect(page.locator('
 const seen = (page: Page) => page.addInitScript(() => localStorage.setItem('mc-intro-v1', '1'));
 const usable = async (page: Page) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Mahmoud’s Corner/);
-  await expect(page.getByRole('link', { name: 'Find the truck' })).toBeInViewport({ ratio: 1 });
+  for (const a of actions(site)) await expect(page.getByRole('link', { name: a.label })).toBeInViewport({ ratio: 1 });
   expect(await page.locator('.cta > *').evaluateAll(e => e.every(x => getComputedStyle(x).opacity === '1'))).toBe(true);
 };
 test.beforeEach(({ page }) => listen(page));

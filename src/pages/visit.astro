@@ -1,0 +1,59 @@
+---
+import '../styles/page.css';
+import '../styles/visit.css';
+import { Image } from 'astro:assets';
+import platter from '../assets/menu/platter.webp';
+import truck from '../assets/visit/truck.webp';
+import Base from '../layouts/Base.astro';
+import Footer from '../components/page/Footer.astro';
+import Header from '../components/page/Header.astro';
+import CornerMap from '../components/visit/CornerMap.astro';
+import { actions, business, mapHref, openingTimes, site, telHref, unbroken } from '../config/site';
+import { cap, rooftops } from '../intro/scenery';
+const buttons = actions(site, 'visit'), times = openingTimes(site);
+const links = [
+  ...(times.length ? [{ label: 'Hours', href: '#hours' }] : []),
+  ...(site.phone ? [{ label: 'Catering', href: '#catering' }] : []),
+  ...(site.menuPath ? [{ label: 'Menu', href: site.menuPath }] : []),
+  ...(site.menuPath && site.delivery.length ? [{ label: 'Delivery', href: `${site.menuPath}#delivery` }] : []),
+];
+/** Trays laid out for a crowd, each turned a little so they don't look copied. */
+const trays = [0, 205, 95, 290, 150, 40, 250];
+---
+<Base title="Hours, location and catering: Mahmoud’s Corner" description="Find the blue halal truck at 34th Ave and Steinway St in Astoria, Queens. Opening hours, map, nearest subway and catering orders.">
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(business(site)).replace(/</g, '\\u003c')} />
+  <Header name={site.name} label="On this page" links={links} action={buttons[0]} />
+  <main>
+    <div class="street">
+      <svg class="sun" viewBox="-680 -680 1360 1360" aria-hidden="true" set:html={cap(false)} />
+      <svg class="roofs" viewBox="0 0 2600 540" preserveAspectRatio="xMinYMax slice" aria-hidden="true" set:html={rooftops(2600)} />
+      <div class="hello">
+        <h1>Find the truck</h1>
+        {site.address && <p>{unbroken(site.address)}</p>}
+      </div>
+      <Image class="truck" src={truck} alt="The blue Mahmoud’s Corner truck, with Mahmoud leaning out of the window holding a platter" widths={[700, 1000, 1400]} sizes="(max-width: 760px) 130vw, 62vw" quality={82} loading="eager" fetchpriority="high" />
+    </div>
+    <div class="corner">
+      {times.length > 0 && (
+        <section id="hours">
+          <h2>Hours</h2>
+          <ul class="rows">{times.map(t => <li><span class="name">{t.days}</span> <i></i><b>{t.time}</b></li>)}</ul>
+          <p>Holiday hours can differ, so call before you make a trip.</p>
+          {site.subway && <><h2>Subway</h2><p>{site.subway}</p></>}
+        </section>
+      )}
+      <a class="mapped" href={mapHref(site)}><CornerMap name={site.name} subway={site.subway} /><span>Open in Google Maps</span></a>
+    </div>
+    {site.phone && (
+      <section class="catering" id="catering">
+        <div>
+          <h2>We cater for all occasions</h2>
+          <p>Catering orders are taken by phone. Call in advance with your date, how many people you’re feeding, and what you’d like from the menu.</p>
+          <p class="go"><a class="btn" href={telHref(site.phone)}>Call {site.phone}</a></p>
+        </div>
+        <div class="trays" aria-hidden="true">{trays.map(r => <Image src={platter} alt="" widths={[420]} sizes="300px" quality={82} style={`rotate:${r}deg`} />)}</div>
+      </section>
+    )}
+  </main>
+  <Footer actions={buttons} more={site.menuPath ? [{ label: 'Menu', href: site.menuPath }] : []} />
+</Base>

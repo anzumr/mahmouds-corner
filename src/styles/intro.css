@@ -111,14 +111,15 @@ html:not([data-intro]) .world,[data-intro=failed] .world{display:none}
 [data-intro=play]:not([data-state=done]) .skip{display:inline-flex}
 [data-state=done]:not([data-intro=failed]) .replay{display:inline-flex}
 
+@media(max-width:1000px){.cta{flex-direction:column;align-items:center;text-align:center}}
 @media(max-width:760px){
-  .cta{flex-direction:column;align-items:stretch;text-align:center;gap:14px;padding-bottom:max(20px,2.6vh,env(safe-area-inset-bottom))}
+  .cta{align-items:stretch;gap:14px;padding-bottom:max(20px,2.6vh,env(safe-area-inset-bottom))}
   .cta p{font-size:20px}
   .cta p span{font-size:16px}
   .cta div{flex-wrap:wrap}
-  .cta .btn{flex:1;padding-inline:10px;font-size:17px}
-  /* three buttons do not fit side by side: the main one takes the first row */
-  .cta .btn:first-child:nth-last-child(3){flex-basis:100%}
+  /* two to a row; an odd one out, the main one, gets a row to itself */
+  .cta .btn{flex:1 1 calc(50% - 6px);padding-inline:6px;font-size:17px}
+  .cta .btn:first-child:nth-last-child(odd){flex-basis:100%}
 }
 
 /* Life in the resting scene is plain CSS, so returning visitors download no animation code. */

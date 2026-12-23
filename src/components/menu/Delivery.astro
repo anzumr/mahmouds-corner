@@ -1,0 +1,9 @@
+---
+import type { Link } from '../../config/site';
+interface Props { links: Link[] }
+---
+<section class="delivery" id="delivery">
+  <h2>Get it delivered</h2>
+  <p>Pick where to order. Delivery fees and prices are set there and can differ from this menu.</p>
+  <ul class="tickets">{Astro.props.links.map(l => <li><a href={l.href}>Order on <b>{l.label}</b></a></li>)}</ul>
+</section>
