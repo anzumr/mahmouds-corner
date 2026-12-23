@@ -26,13 +26,13 @@ test('returning visitor gets the page at once and downloads no animation code', 
   await page.goto('/'); await state(page, 'done', 3000); await usable(page);
   expect((await events(page)).map(e => e.name)).toEqual(['rest']); expect(files.filter(f => /timeline/.test(f))).toEqual([]);
 });
-test('skip button finishes and moves focus to the first link', async ({ page }) => {
-  await page.goto('/'); await state(page, 'playing'); await page.getByRole('button', { name: 'Skip intro' }).click(); await state(page, 'done', 1000);
-  await usable(page); await expect(page.getByRole('link', { name: 'See the menu' })).toBeFocused(); await expect(page.getByRole('button', { name: 'Skip intro' })).toBeHidden();
+test('no buttons over the scene, during the intro or after it', async ({ page }) => {
+  await page.goto('/'); await state(page, 'playing'); await expect(page.getByRole('button')).toHaveCount(0);
+  await page.keyboard.press('Escape'); await state(page, 'done', 1000); await expect(page.getByRole('button')).toHaveCount(0);
 });
 test('Escape finishes', async ({ page }) => { await page.goto('/'); await state(page, 'playing'); await page.keyboard.press('Escape'); await state(page, 'done', 1000); await usable(page); });
 test('tabbing to a link mid-intro finishes, so focus is never on something invisible', async ({ page }) => {
-  await page.goto('/'); await state(page, 'playing'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await state(page, 'done', 1000);
+  await page.goto('/'); await state(page, 'playing'); await page.keyboard.press('Tab'); await state(page, 'done', 1000);
   await expect(page.getByRole('link', { name: 'See the menu' })).toBeFocused(); await usable(page);
 });
 test('reduced motion: finished scene, nothing moving', async ({ browser }) => {
@@ -60,8 +60,8 @@ test('a missing picture does not stop the intro', async ({ page }) => {
   await page.route(/kofta1/, r => r.fulfill({ status: 404 })); await page.goto('/'); await state(page, 'playing'); await state(page, 'done'); await usable(page);
   expect((await events(page)).map(e => e.name)).not.toContain('error');
 });
-test('replay plays again and rests again', async ({ page }) => {
-  await seen(page); await page.goto('/'); await state(page, 'done', 3000); await page.getByRole('button', { name: 'Replay' }).click(); await state(page, 'playing'); await page.keyboard.press('Escape'); await state(page, 'done', 1000); await usable(page);
+test('a link ending in ?intro=play plays it again, even for a returning visitor', async ({ page }) => {
+  await seen(page); await page.goto('/?intro=play'); await state(page, 'playing'); await page.keyboard.press('Escape'); await state(page, 'done', 1000); await usable(page);
 });
 test('the animation ends on exactly the picture returning visitors see', async ({ page, context }) => {
   const freeze = (p: Page) => p.addStyleTag({ content: '*{animation:none!important;outline:none!important}.smoke{display:none}' });

@@ -24,9 +24,6 @@ const [first, ...rest] = site.name.split(' ');
     </div>
   </div>
 
-  <button class="skip" id="skip" type="button">Skip intro</button>
-  <button class="replay" id="replay" type="button">Replay</button>
-
   <div class="cta" id="cta">
     <p>{site.tagline}{site.address && <span>{unbroken(site.address)}</span>}</p>
     <div>{actions(site).map(a => <a class:list={['btn', !a.primary && 'line']} href={a.href}>{a.label}</a>)}</div>

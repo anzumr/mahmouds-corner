@@ -1,7 +1,7 @@
 /**
  * Runs the opening. Three rules:
  *  1. The resting scene must always be reachable: any failure lands there, never on an empty street.
- *  2. Returning visitors download no animation code; it is fetched only to play or replay.
+ *  2. Returning visitors download no animation code; it is fetched only to play.
  *  3. Everything that happens is announced as an `mc:intro` event and a performance mark, so it can be measured.
  */
 import { cameraAt, isTall, signOffset, toTransform, type View } from './camera';
@@ -80,8 +80,7 @@ export async function play() {
 }
 function rest() { pose.cam = 2; pose.truck = 0; draw(); if (root.dataset.intro !== 'still') root.dataset.intro = 'still'; root.dataset.state = 'done'; emit('rest'); }
 
-el('skip').addEventListener('click', () => { finish('skip'); cta.querySelector('a')?.focus({ preventScroll: true }); });
-el('replay').addEventListener('click', () => play().catch(e => { emit('error', String(e)); rest(); }));
+// No buttons over the scene, by choice. Escape, or tabbing to a link, still ends the intro for people using a keyboard.
 addEventListener('keydown', e => { if (e.key === 'Escape') finish('skip'); });
 cta.addEventListener('focusin', () => finish('skip'));
 new ResizeObserver(() => { measure(); draw(); }).observe(stage);

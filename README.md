@@ -49,7 +49,7 @@ GitHub does not allow Pages as the permanent home of an online business, so move
 
 | Visitor | Gets |
 |---|---|
-| First visit | The full intro, about 7.6 seconds, with a Skip button (Escape works too) |
+| First visit | The full intro, about 7.6 seconds. No skip button; on a keyboard, Escape or Tab ends it |
 | Returning | The finished scene at once. No animation code is downloaded |
 | Asks for reduced motion | The finished scene, nothing moving |
 | Data saver on | The finished scene |
@@ -58,7 +58,7 @@ GitHub does not allow Pages as the permanent home of an online business, so move
 | Page script never arrives, or JavaScript is off | A still picture with the name and buttons |
 
 To show everyone the intro again after a redesign, raise the number in `SEEN_KEY` (`src/intro/visit.ts`).
-For testing, `/?intro=play` forces it and `/?intro=skip` skips it.
+To show it to someone again, open `/?intro=play`. `/?intro=skip` goes straight to the finished scene.
 
 ## See what is going on
 

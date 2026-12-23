@@ -7,7 +7,7 @@ const port = 4399, server = spawn('npx', ['astro', 'preview', '--ignore-lock', '
 try {
   for (let i = 0; i < 50; i++) { try { await fetch(`http://localhost:${port}`); break; } catch { await new Promise(r => setTimeout(r, 200)); } }
   mkdirSync('public', { recursive: true });
-  const browser = await chromium.launch(), hide = '.cta>*,.replay{visibility:hidden} *{animation:none!important} .stage{height:100vh!important} .story,footer{display:none!important}';
+  const browser = await chromium.launch(), hide = '.cta>*{visibility:hidden} *{animation:none!important} .stage{height:100vh!important} .story,footer{display:none!important}';
   const shoot = async (w, h, scale) => {
     const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: scale });
     await page.goto(`http://localhost:${port}/?intro=skip`); await page.waitForSelector('html[data-state=done]'); await page.addStyleTag({ content: hide }); await page.evaluate(() => dispatchEvent(new Event('resize'))); await page.waitForTimeout(300);

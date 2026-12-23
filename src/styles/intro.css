@@ -104,12 +104,6 @@ html:not([data-intro]) .world,[data-intro=failed] .world{display:none}
 .cta p span{display:block;margin-top:5px;font-weight:500;font-size:17px}
 .cta div{display:flex;gap:12px}
 [data-intro=play]:not([data-state=done]) .cta>*{opacity:0}
-.skip,.replay{position:absolute;z-index:3;display:none;align-items:center;min-height:44px;padding:3px 18px 0;border:0;border-radius:10px;font:800 16px/1 Overpass,sans-serif;color:#fff;background:#12304Ad9;cursor:pointer}
-.skip:hover,.replay:hover{background:var(--navy)}
-.skip{right:max(20px,4vw);bottom:max(20px,3.2vh,env(safe-area-inset-bottom))}
-.replay{left:max(16px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top))}
-[data-intro=play]:not([data-state=done]) .skip{display:inline-flex}
-[data-state=done]:not([data-intro=failed]) .replay{display:inline-flex}
 
 @media(max-width:1000px){.cta{flex-direction:column;align-items:center;text-align:center}}
 @media(max-width:760px){

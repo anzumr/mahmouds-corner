@@ -26,7 +26,7 @@ export function buildIntro(stage: HTMLElement, pose: Pose, draw: () => void): In
     .set('#signLo', { rotation: 4, rotationY: -82 }, 0).set('#signUp', { rotation: 20, rotationY: 82 }, 0)
     .set(puffs, { scale: 0, opacity: 0.95 }, 0).set(birds, { opacity: 1 }, 0)
     .set($('#cta').children, { y: 90, opacity: 0 }, 0)
-    .set('#manclip', { clipPath: 'inset(462px 252px 0px 202px)', zIndex: 0 }, 0).set('#skip', { autoAlpha: 1 }, 0);
+    .set('#manclip', { clipPath: 'inset(462px 252px 0px 202px)', zIndex: 0 }, 0);
 
   beat(0, 'Empty corner');
   tl.fromTo('#sun', { y: 620, rotation: -50 }, { y: 0, rotation: 0, duration: 1.5, ease: 'power3.out' }, 0)
@@ -83,7 +83,7 @@ export function buildIntro(stage: HTMLElement, pose: Pose, draw: () => void): In
     .to('#lidR', { opacity: 1, duration: 0.05 }, 6.11).to('#lidR', { opacity: 0, duration: 0.06 }, 6.41);
 
   beat(6.6, 'Home page');
-  tl.to(pose, { cam: 2, duration: 1.15, ease: 'power3.inOut' }, 6.4).set('#skip', { autoAlpha: 0 }, 6.95)
+  tl.to(pose, { cam: 2, duration: 1.15, ease: 'power3.inOut' }, 6.4)
     .to($('#cta').children, { y: 0, opacity: 1, duration: 0.55, ease: 'back.out(1.4)', stagger: 0.09 }, 7);
 
   return { tl, beats };
