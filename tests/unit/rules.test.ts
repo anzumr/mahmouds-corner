@@ -28,7 +28,7 @@ describe('FrameMonitor', () => {
   });
 });
 
-const bare: Site = { name: 'x', tagline: 'y', story: null, address: null, subway: null, mapsName: "Mahmoud's Cart", registeredAddress: '9 Base Rd', phone: null, hours: [], delivery: [], social: { instagram: 'a', facebook: 'b', yelp: 'c' }, profiles: [], menuPath: null, visitPath: null };
+const bare: Site = { name: 'x', tagline: 'y', story: null, film: null, address: null, subway: null, mapsName: "Mahmoud's Cart", registeredAddress: '9 Base Rd', phone: null, hours: [], delivery: [], social: { instagram: 'a', facebook: 'b', yelp: 'c' }, profiles: [], menuPath: null, visitPath: null };
 const full: Site = { ...bare, address: '34th Ave & Steinway St, Astoria, NY 11103', phone: '(212) 555-0123', menuPath: '/menu/', visitPath: '/visit/', delivery: [{ label: 'App', href: 'https://app.test' }],
   hours: [{ from: 'Monday', to: 'Saturday', open: 11, close: 24 }, { from: 'Sunday', to: 'Sunday', open: 12, close: 21 }], profiles: [{ label: 'P', href: 'https://p.test' }] };
 

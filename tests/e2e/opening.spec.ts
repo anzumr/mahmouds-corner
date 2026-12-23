@@ -27,8 +27,8 @@ test('returning visitor gets the page at once and downloads no animation code', 
   expect((await events(page)).map(e => e.name)).toEqual(['rest']); expect(files.filter(f => /timeline/.test(f))).toEqual([]);
 });
 test('no buttons over the scene, during the intro or after it', async ({ page }) => {
-  await page.goto('/'); await state(page, 'playing'); await expect(page.getByRole('button')).toHaveCount(0);
-  await page.keyboard.press('Escape'); await state(page, 'done', 1000); await expect(page.getByRole('button')).toHaveCount(0);
+  await page.goto('/'); const over = page.locator('#stage').getByRole('button'); await state(page, 'playing'); await expect(over).toHaveCount(0);
+  await page.keyboard.press('Escape'); await state(page, 'done', 1000); await expect(over).toHaveCount(0);
 });
 test('Escape finishes', async ({ page }) => { await page.goto('/'); await state(page, 'playing'); await page.keyboard.press('Escape'); await state(page, 'done', 1000); await usable(page); });
 test('tabbing to a link mid-intro finishes, so focus is never on something invisible', async ({ page }) => {
@@ -50,7 +50,7 @@ test('page script never arrives: still picture within 6 seconds', async ({ page 
 });
 test('JavaScript off: still picture, name and links', async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage(); await page.goto('/');
-  await expect(page.locator('.poster img')).toBeVisible(); await expect(page.getByRole('link', { name: 'Find the truck' })).toBeVisible(); await expect(page.getByRole('button')).toHaveCount(0);
+  await expect(page.locator('.poster img')).toBeVisible(); await expect(page.getByRole('link', { name: 'Find the truck' })).toBeVisible(); await expect(page.getByRole('button')).toHaveCount(0); await expect(page.locator('.film video')).toHaveAttribute('controls');
 });
 test('storage blocked (private browsing): still plays', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } }));
@@ -87,6 +87,18 @@ test('below the scene: who Mahmoud is, and the next section peeks in to say ther
   await seen(page); await page.goto('/'); await state(page, 'done', 3000);
   const top = await page.locator('.story').evaluate(e => innerHeight - e.getBoundingClientRect().top); expect(top).toBeGreaterThan(10); expect(top).toBeLessThan(60);
   await page.locator('.story').scrollIntoViewIfNeeded(); await expect(page.getByRole('heading', { name: 'Meet Mahmoud' })).toBeVisible(); await expect(page.locator('.story')).toContainText('1983');
+});
+test('the video downloads and plays, with sound, only once someone presses play', async ({ page }) => {
+  const films: string[] = []; page.on('request', r => /\.mp4/.test(r.url()) && films.push(r.url())); await seen(page);
+  await page.goto('/'); await state(page, 'done', 3000); const play = page.getByRole('button', { name: 'Watch the video' }), video = page.locator('.film video');
+  await play.scrollIntoViewIfNeeded(); await page.waitForTimeout(400); expect(films).toEqual([]);
+  await play.click(); await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.4);
+  expect(await video.evaluate((v: HTMLVideoElement) => [v.muted, v.controls, v.paused, Math.round(v.duration)])).toEqual([false, true, false, 82]); await expect(play).toBeHidden(); await expect(video).toBeFocused();
+});
+test('a video that cannot load says so and can be tried again', async ({ page }) => {
+  await page.route(/\.mp4/, r => r.abort()); await seen(page); await page.goto('/'); await state(page, 'done', 3000);
+  await page.getByRole('button', { name: 'Watch the video' }).click(); const again = page.getByRole('button', { name: 'Try again' }); await expect(again).toBeFocused();
+  await page.unroute(/\.mp4/); await again.click(); await expect.poll(() => page.locator('.film video').evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.2);
 });
 test('first visit: the intro needs less than 900 KB, the whole page less than 1000', async ({ page }) => {
   let intro = 0, later = 0; const got: Promise<{ url: string; size: number } | null>[] = [];

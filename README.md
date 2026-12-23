@@ -26,6 +26,7 @@ Everything about the business is in `src/config/site.ts`. A value left `null` hi
 - `hours`: opening hours, on the 24-hour clock (`24` is midnight). They feed the visit page, both footers and what search engines read. The tests check that every day is covered once.
 - `delivery`: the "Order on" tickets under the menu, best one for the truck first. Paste links without anything from the `?utm_…` or `rwg_token` part: those codes credit the order to whoever made the link. The tests refuse them. An empty list hides delivery everywhere.
 - `story`: the few sentences about Mahmoud on the home page.
+- `film`: the video beside the story, with its credit. It downloads only when someone presses play. To replace it, compress the new one into `src/assets/video/mahmoud.mp4` and save a frame of it as `src/assets/photos/film-still.webp`: `ffmpeg -i new.mp4 -map_metadata -1 -c:v libx264 -crf 31 -pix_fmt yuv420p -c:a aac -b:a 80k -movflags +faststart src/assets/video/mahmoud.mp4`
 - `icon`, on delivery and profile links: which logo to show. The logos are in `src/assets/brands/`; `BrandIcon.astro` holds each company's colour.
 - `profiles`: Instagram, Facebook and Yelp links in the footers. `social` holds the names as painted on the truck's door, which only the artwork uses.
 - `phone`: orders and catering. `subway`: a line under the hours, and the station sign on the map.
