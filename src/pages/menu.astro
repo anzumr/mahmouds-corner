@@ -11,7 +11,7 @@ const [platters, sandwiches, salads, grill, drinks] = menu;
 const links = actions({ ...site, menuPath: null }).reverse();
 const short: Record<string, string> = { platters: 'Platters', salads: 'Salads', grill: 'Grill' };
 ---
-<Base title="Menu and prices: Mahmoud’s Corner" description="Halal rice platters, sandwiches, salads, grill, sides and drinks from the blue truck, with prices." theme="#86C6F4">
+<Base title="Menu and prices: Mahmoud’s Corner" description="Halal rice platters, sandwiches, salads, grill, sides and drinks from the blue truck at 34th Ave and Steinway St in Astoria, Queens, with prices." theme="#86C6F4">
   <header class="top">
     <a class="home" href="/" aria-label={`${site.name}, home page`}><SignLogo name={site.name} /></a>
     <nav aria-label="Menu sections">{menu.map(s => <a href={`#${s.id}`}>{short[s.id] ?? s.title}</a>)}</nav>
@@ -31,7 +31,7 @@ const short: Record<string, string> = { platters: 'Platters', salads: 'Salads', 
     </div>
   </main>
   <footer>
-    <p><b>{site.tagline}</b>{site.phone && <span>Pick-up orders: {site.phone}</span>}</p>
+    <p><b>{site.tagline}</b>{site.address && <span>{site.address}</span>}{site.phone && <span>Pick-up orders: {site.phone}</span>}</p>
     <div class="order">{links.map((a, i) => <a class:list={['btn', i > 0 && 'line']} href={a.href}>{a.label}</a>)}</div>
   </footer>
 </Base>

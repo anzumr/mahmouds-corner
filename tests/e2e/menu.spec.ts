@@ -50,3 +50,14 @@ test('first visit stays under 400 KB', async ({ page }) => {
   let bytes = 0; page.on('response', async r => { bytes += (await r.body().catch(() => Buffer.alloc(0))).length; });
   await page.goto('/menu/', { waitUntil: 'networkidle' }); expect(bytes / 1024).toBeLessThan(400);
 });
+
+test('both pages say where the truck is, and directions go there', async ({ page }) => {
+  for (const path of ['/?intro=skip', '/menu/']) {
+    await page.goto(path); await expect(page.getByText('34th Ave & Steinway St, Astoria, NY 11103')).toBeVisible();
+    expect(new URL((await page.getByRole('link', { name: 'Find the truck' }).getAttribute('href'))!).searchParams.get('query')).toBe('34th Ave & Steinway St, Astoria, NY 11103');
+  }
+});
+test('a wrong address leads somewhere useful', async ({ page }) => {
+  await page.goto('/404.html'); await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.getByRole('link', { name: 'See the menu' }).click(); await expect(page.getByRole('heading', { level: 1 })).toHaveText('Menu');
+});

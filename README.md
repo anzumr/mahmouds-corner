@@ -19,7 +19,7 @@ A static site with two pages. The home page opens with an animation: the truck p
 Everything about the business is in `src/config/site.ts`. A value left `null` hides whatever depends on it.
 
 - `menuPath`: where "See the menu" goes. `null` removes the button.
-- `address`: where the truck parks. Directions use it once set. Until then the button searches Google Maps.
+- `address`: where the truck parks. Shown on both pages and used for directions. `null` falls back to a map search for the name.
 - `phone`, `registeredAddress`, `social`: copied from the lettering on the truck.
 
 ### Menu and prices

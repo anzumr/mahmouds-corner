@@ -27,7 +27,7 @@ const [first, ...rest] = site.name.split(' ');
   <button class="replay" id="replay" type="button">Replay</button>
 
   <div class="cta" id="cta">
-    <p>{site.tagline}</p>
+    <p>{site.tagline}{site.address && <span>{site.address}</span>}</p>
     <div>{actions(site).map(a => <a class:list={['btn', !a.primary && 'line']} href={a.href}>{a.label}</a>)}</div>
   </div>
 </section>

@@ -101,6 +101,7 @@ html:not([data-intro]) .world,[data-intro=failed] .world{display:none}
 /* text and controls */
 .cta{position:absolute;left:0;right:0;bottom:0;padding:0 max(24px,4vw) max(22px,3.2vh,env(safe-area-inset-bottom));display:flex;gap:16px 40px;align-items:center;justify-content:space-between}
 .cta p{margin:0;font-weight:800;font-size:clamp(19px,2vw,28px);line-height:1.18;text-wrap:balance}
+.cta p span{display:block;margin-top:5px;font-weight:500;font-size:17px}
 .cta div{display:flex;gap:12px}
 [data-intro=play]:not([data-state=done]) .cta>*{opacity:0}
 .skip,.replay{position:absolute;z-index:3;display:none;align-items:center;min-height:44px;padding:3px 18px 0;border:0;border-radius:10px;font:800 16px/1 Overpass,sans-serif;color:#fff;background:#12304Ad9;cursor:pointer}
@@ -113,6 +114,7 @@ html:not([data-intro]) .world,[data-intro=failed] .world{display:none}
 @media(max-width:760px){
   .cta{flex-direction:column;align-items:stretch;text-align:center;gap:14px;padding-bottom:max(20px,2.6vh,env(safe-area-inset-bottom))}
   .cta p{font-size:20px}
+  .cta p span{font-size:16px}
   .cta div{flex-wrap:wrap}
   .cta .btn{flex:1;padding-inline:10px;font-size:17px}
   /* three buttons do not fit side by side: the main one takes the first row */

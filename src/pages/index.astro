@@ -2,9 +2,10 @@
 import Base from '../layouts/Base.astro';
 import IntroGate from '../components/intro/IntroGate.astro';
 import Opening from '../components/intro/Opening.astro';
-import { site } from '../config/site';
+import { business, site } from '../config/site';
 ---
-<Base title="Mahmoud’s Corner: Egyptian-style halal over rice in Queens" description="Egyptian-style halal meat over rice from the blue truck in Queens, New York. On the corner since 1983.">
+<Base title="Mahmoud’s Corner: Egyptian-style halal over rice in Astoria, Queens" description="Egyptian-style halal meat over rice from the blue truck at 34th Ave and Steinway St in Astoria, Queens. On the corner since 1983.">
   <IntroGate slot="head" />
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(business(site)).replace(/</g, '\\u003c')} />
   <main><Opening site={site} /></main>
 </Base>

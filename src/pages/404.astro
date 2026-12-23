@@ -1,0 +1,19 @@
+---
+import SignLogo from '../components/menu/SignLogo.astro';
+import Base from '../layouts/Base.astro';
+import { site } from '../config/site';
+---
+<Base title="Page not found: Mahmoud’s Corner" description="This page does not exist." theme="#86C6F4">
+  <main>
+    <SignLogo name={site.name} />
+    <h1>There’s no page at this address</h1>
+    <p>{site.menuPath && <a class="btn" href={site.menuPath}>See the menu</a>}<a class="btn" href="/">Home page</a></p>
+  </main>
+</Base>
+<style>
+  main{min-height:100svh;display:grid;place-content:center;justify-items:center;gap:22px;padding:24px;text-align:center;color:var(--navy);background:linear-gradient(#86C6F4,#5AA7E0)}
+  main :global(.sign-logo){width:240px}
+  main :global(.sign-logo text){font-family:Overpass,sans-serif;font-weight:900;fill:#fff}
+  h1{margin:0;font:900 clamp(34px,6vw,60px)/1 Londrina,Impact,sans-serif;text-wrap:balance}
+  p{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:0}
+</style>

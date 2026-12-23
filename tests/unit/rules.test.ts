@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { decideMode, readSeen, writeSeen } from '../../src/intro/visit';
 import { FrameMonitor } from '../../src/intro/health';
-import { actions, type Site } from '../../src/config/site';
+import { actions, business, type Site } from '../../src/config/site';
 
 describe('decideMode', () => {
   const base = { seen: false, reduced: false, saveData: false, force: null };
@@ -41,4 +41,10 @@ describe('actions', () => {
   });
   it('never sends people to the registered address', () => expect(actions(site)[0].href).not.toContain('Base'));
   it('uses the confirmed address when set', () => expect(actions({ ...site, address: '1 Main St' })[0].href).toContain('query=1%20Main%20St'));
+});
+
+describe('business details for search engines', () => {
+  const site: Site = { name: 'x', tagline: 'y', address: '34th Ave & Steinway St, Astoria, NY 11103', registeredAddress: '9 Base Rd', phone: '(212) 555-0123', social: { instagram: 'a', facebook: 'b', yelp: 'c' }, menuPath: null, mapsSearch: 'z' };
+  it('splits the address into its parts', () => expect(business(site).address).toMatchObject({ streetAddress: '34th Ave & Steinway St', addressLocality: 'Astoria', addressRegion: 'NY', postalCode: '11103' }));
+  it('leaves out what is not confirmed', () => { const b = business({ ...site, address: null, phone: null }); expect(b).not.toHaveProperty('address'); expect(b).not.toHaveProperty('telephone'); });
 });

@@ -1,7 +1,7 @@
 /** Every fact about the business lives here. Leave a value null until it is confirmed: whatever depends on it stays hidden. */
 export type Site = {
   name: string; tagline: string;
-  /** Where the truck parks. Used for directions once set. Public listings disagree, so it is not filled in. */
+  /** Where the truck parks: shown on both pages and used for directions. */
   address: string | null;
   /** Lettered on the truck's own door. Not used for directions: it may be the registered base rather than the pitch. */
   registeredAddress: string | null;
@@ -18,7 +18,7 @@ export type Site = {
 export const site: Site = {
   name: 'Mahmoud’s Corner',
   tagline: 'Egyptian-style halal over rice, on the corner since 1983.',
-  address: null,
+  address: '34th Ave & Steinway St, Astoria, NY 11103',
   registeredAddress: '31-30 60th Street, Woodside, NY 11377',
   phone: '(917) 295-2281',
   social: { instagram: 'Halal_on_34th', facebook: '34HalalFood', yelp: 'Halal-Food-Cart-Astoria' },
@@ -36,3 +36,13 @@ export function actions(s: Site): Action[] {
   ];
   return list.map((a, i) => ({ ...a, primary: i === 0 }));
 }
+
+/** What search engines and maps read about the truck (schema.org). */
+export const business = (s: Site) => {
+  const [streetAddress, addressLocality, region = ''] = s.address?.split(', ') ?? [], [addressRegion, postalCode] = region.split(' ');
+  return {
+    '@context': 'https://schema.org', '@type': 'FoodEstablishment', name: s.name, description: s.tagline, servesCuisine: ['Egyptian', 'Halal'],
+    ...(s.phone && { telephone: `+1${s.phone.replace(/\D/g, '')}` }),
+    ...(s.address && { address: { '@type': 'PostalAddress', streetAddress, addressLocality, addressRegion, postalCode, addressCountry: 'US' } }),
+  };
+};
