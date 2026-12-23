@@ -92,6 +92,7 @@ test('the video downloads and plays, with sound, only once someone presses play'
   const films: string[] = []; page.on('request', r => /\.mp4/.test(r.url()) && films.push(r.url())); await seen(page);
   await page.goto('/'); await state(page, 'done', 3000); const play = page.getByRole('button', { name: 'Watch the video' }), video = page.locator('.film video');
   await play.scrollIntoViewIfNeeded(); await page.waitForTimeout(400); expect(films).toEqual([]);
+  await expect(page.locator('.film figcaption')).toHaveText('Video by Workers Club NYC, by Bandana');
   await play.click(); await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.4);
   expect(await video.evaluate((v: HTMLVideoElement) => [v.muted, v.controls, v.paused, Math.round(v.duration)])).toEqual([false, true, false, 82]); await expect(play).toBeHidden(); await expect(video).toBeFocused();
 });

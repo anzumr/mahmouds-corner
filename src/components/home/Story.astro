@@ -5,12 +5,12 @@ import mahmoud from '../../assets/photos/mahmoud.webp';
 import painted from '../../assets/photos/platter-logo.webp';
 import type { Film as FilmInfo } from '../../config/site';
 import Film from './Film.astro';
-interface Props { text: string; film: FilmInfo | null; menu: string | null }
-const { text, film, menu } = Astro.props;
+interface Props { text: string; film: FilmInfo | null }
+const { text, film } = Astro.props;
 ---
 <section class:list={['story', film && 'filmed']}>
   <div class="text"><h2>Meet Mahmoud</h2><p>{text}</p></div>
-  {film && <Film film={film} menu={menu} />}
+  {film && <Film film={film} />}
   <div class="prints">
     <Image class="cut" src={mahmoud} alt="Mahmoud in the truck, putting a platter into a bag with his own portrait on it" widths={[330, 660]} sizes="(max-width: 640px) 45vw, 330px" quality={84} loading="lazy" fetchpriority="low" />
     <Image class="print" src={painted} alt="A chicken platter held up to the portrait of Mahmoud painted on the truck" widths={[230, 330, 460]} sizes="(max-width: 640px) 45vw, 230px" quality={80} loading="lazy" fetchpriority="low" />

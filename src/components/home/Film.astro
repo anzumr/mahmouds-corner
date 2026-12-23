@@ -7,8 +7,8 @@ import { Image } from 'astro:assets';
 import still from '../../assets/photos/film-still.webp';
 import film from '../../assets/video/mahmoud.mp4';
 import type { Film } from '../../config/site';
-interface Props { film: Film; menu: string | null }
-const { film: { by, length, oldPrices }, menu } = Astro.props;
+interface Props { film: Film }
+const { by, length } = Astro.props.film;
 ---
 <figure class="film">
   <div class="screen">
@@ -18,10 +18,7 @@ const { film: { by, length, oldPrices }, menu } = Astro.props;
       <span><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M2 1.5v19L19 11z" /></svg><b>Watch the video</b> <i>{length}</i></span>
     </button>
   </div>
-  <figcaption>
-    {by && <>Video by {by}. </>}
-    {oldPrices && <>Prices have gone up since it was filmed{menu ? <>, so check <a href={menu}>today’s menu</a></> : ''}.</>}
-  </figcaption>
+  {by && <figcaption>Video by {by}</figcaption>}
 </figure>
 <style>
   .film{margin:0}
@@ -40,7 +37,6 @@ const { film: { by, length, oldPrices }, menu } = Astro.props;
   b{font-weight:800}
   i{font-style:normal;font-weight:500}
   figcaption{margin-top:22px;font-size:16px;line-height:1.45;text-wrap:pretty}
-  figcaption a{color:inherit;font-weight:800}
   @media(prefers-reduced-motion:reduce){.screen{transition:none}}
 </style>
 <script>

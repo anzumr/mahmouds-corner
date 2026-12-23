@@ -4,8 +4,8 @@ import { at } from './url';
 export type Link = { label: string; href: string; /** A logo in src/assets/brands, or 'logo' for the truck's own. */ icon?: string };
 /** Hours on the 24-hour clock; 24 is midnight. */
 export type Hours = { from: Day; to: Day; open: number; close: number };
-/** The video next to the story: src/assets/video/mahmoud.mp4. `by` is credited under it; `oldPrices` adds a pointer to the menu. */
-export type Film = { by: string | null; length: string; oldPrices: boolean };
+/** The video next to the story: src/assets/video/mahmoud.mp4. `by` is credited under it. */
+export type Film = { by: string | null; length: string };
 export type Site = {
   name: string; tagline: string;
   /** A few sentences about the founder, on the home page. */
@@ -35,8 +35,7 @@ export const site: Site = {
   name: 'Mahmoud’s Corner',
   tagline: 'Egyptian-style halal over rice, on the corner since 1983.',
   story: 'Mahmoud Saber came to New York from Egypt with a dream to build a business for his family. He has been serving halal street food since 1983, and his is still the face on the truck.',
-  // The maker's name is on the microphone. It was filmed when platters were $11.
-  film: { by: 'Bandana', length: '1:21', oldPrices: true },
+  film: { by: 'Workers Club NYC, by Bandana', length: '1:21' },
   address: '34th Ave & Steinway St, Astoria, NY 11103',
   subway: 'Steinway St station, right at the corner. R train, and the M on weekdays.',
   mapsName: "Mahmoud's Corner Halal Food Cart",
