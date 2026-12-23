@@ -1,5 +1,5 @@
 /* Default styles are the finished pose. The timeline only ever animates towards them. */
-.stage{position:relative;height:100vh;height:100svh;min-height:340px;overflow:hidden;background:var(--mango)}
+.stage{position:relative;height:100vh;height:calc(100svh - 22px); /* the next section peeks in, so people know to scroll */min-height:340px;overflow:hidden;background:var(--mango)}
 .world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
 .world>*,.truck>*,.body>*{position:absolute}
 .stage svg{display:block;overflow:visible}

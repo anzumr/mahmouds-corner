@@ -5,7 +5,7 @@
 @font-face{font-family:Lalezar;src:url(../assets/fonts/lalezar-halal.woff2) format("woff2");font-display:block}
 
 /* Colours are sampled from the logo and the truck */
-:root{--mango:#F7A733;--cap:#FDEE84;--navy:#12304A;--road:#1E2E3B;--sign:#2C7A56;--sign-up:#49A97B}
+:root{--pad:max(20px,calc((100vw - 1240px)/2));--mango:#F7A733;--cap:#FDEE84;--navy:#12304A;--road:#1E2E3B;--sign:#2C7A56;--sign-up:#49A97B}
 *{box-sizing:border-box}
 body{margin:0;background:var(--road);font:500 17px/1.45 Overpass,"Helvetica Neue",Arial,sans-serif;color:#fff}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

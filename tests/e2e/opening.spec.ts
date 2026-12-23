@@ -83,11 +83,18 @@ test('the platter never leaves his hands', async ({ page }) => {
     await bar.fill(String(at)); (await grip()).forEach((v, i) => expect(Math.abs(v - rest[i]), `measure ${i} at ${at / 10}%`).toBeLessThan(0.02));
   }
 });
-test('first visit downloads less than 900 KB', async ({ page }) => {
-  let bytes = 0; const sizes: Promise<unknown>[] = [];
-  page.on('response', r => sizes.push(r.body().then(b => { bytes += b.length; }).catch(() => {})));
-  await page.goto('/'); await state(page, 'playing'); await page.waitForLoadState('networkidle'); await Promise.all(sizes);
-  console.log(`first visit: ${Math.round(bytes / 1024)} KB before compression`); expect(bytes).toBeLessThan(900 * 1024);
+test('below the scene: who Mahmoud is, and the next section peeks in to say there is more', async ({ page }) => {
+  await seen(page); await page.goto('/'); await state(page, 'done', 3000);
+  const top = await page.locator('.story').evaluate(e => innerHeight - e.getBoundingClientRect().top); expect(top).toBeGreaterThan(10); expect(top).toBeLessThan(60);
+  await page.locator('.story').scrollIntoViewIfNeeded(); await expect(page.getByRole('heading', { name: 'Meet Mahmoud' })).toBeVisible(); await expect(page.locator('.story')).toContainText('1983');
+});
+test('first visit: the intro needs less than 900 KB, the whole page less than 1000', async ({ page }) => {
+  let intro = 0, later = 0; const got: Promise<{ url: string; size: number } | null>[] = [];
+  page.on('response', r => got.push(r.body().then(b => ({ url: r.url(), size: b.length })).catch(() => null)));
+  await page.goto('/'); await state(page, 'playing'); await page.waitForLoadState('networkidle');
+  const below = await page.locator('.story img').evaluateAll(l => l.map(i => (i as HTMLImageElement).currentSrc)); expect(below.every(Boolean)).toBe(true);
+  for (const f of await Promise.all(got)) if (f) below.includes(f.url) ? (later += f.size) : (intro += f.size);
+  console.log(`first visit: ${Math.round(intro / 1024)} KB for the intro, ${Math.round(later / 1024)} KB below it`); expect(intro).toBeLessThan(900 * 1024); expect(intro + later).toBeLessThan(1000 * 1024);
 });
 for (const [w, h] of [[1920, 1080], [1024, 768], [820, 1180], [390, 844], [360, 640], [844, 390]])
   test(`fits ${w}x${h}`, async ({ page }) => {

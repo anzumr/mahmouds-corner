@@ -1,0 +1,20 @@
+---
+/** A company's own logo on a tile of its own colour, like an app icon. Decorative: the name is always written beside it. */
+import { Image } from 'astro:assets';
+import logo from '../../assets/brand/logo.webp';
+interface Props { icon: string; size: number }
+const { icon, size } = Astro.props;
+const files = import.meta.glob<string>('../../assets/brands/*.svg', { eager: true, query: '?raw', import: 'default' });
+const colours: Record<string, [tile: string, mark: string, fill: number]> = {
+  instagram: ['#FF0069', '#fff', .64], facebook: ['#0866FF', '#fff', .7], yelp: ['#FF1A1A', '#fff', .66],
+  ubereats: ['#06C167', '#000', .74], seamless: ['#C70019', '#fff', .66], postmates: ['#FFDF18', '#000', .78],
+};
+const [tile, mark, fill] = colours[icon] ?? ['#86C6F4', '#000', .92];
+---
+<span class="brand" aria-hidden="true" style={`--s:${size}px;--f:${fill};background:${tile};color:${mark}`}>
+  {icon === 'logo' ? <Image src={logo} alt="" width={size * 2} loading="lazy" /> : <Fragment set:html={files[`../../assets/brands/${icon}.svg`]} />}
+</span>
+<style>
+  .brand{display:inline-grid;place-items:center;flex:none;width:var(--s);height:var(--s);border-radius:22%}
+  .brand :global(svg),.brand :global(img){display:block;width:calc(var(--s)*var(--f));height:calc(var(--s)*var(--f));object-fit:contain;fill:currentColor}
+</style>

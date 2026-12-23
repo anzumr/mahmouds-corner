@@ -1,0 +1,6 @@
+---
+/** The whole logo: Mahmoud, the bottle cap and both signs. Decorative: the link or heading around it carries the name. */
+import { Image } from 'astro:assets';
+import logo from '../../assets/brand/logo.webp';
+---
+<Image class="logo" src={logo} alt="" widths={[152, 304, 456]} sizes="(max-width: 760px) 98px, 152px" quality={88} loading="eager" />

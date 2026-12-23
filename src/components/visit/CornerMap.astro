@@ -1,6 +1,6 @@
 ---
 /** The corner, drawn with north up. Not to scale. The pin is the logo itself: two street signs on a pole at a corner. */
-import SignLogo from '../page/SignLogo.astro';
+import Signs from './Signs.astro';
 interface Props { name: string; subway: string | null }
 const { name, subway } = Astro.props;
 const TILT = 36; // Steinway St runs north-east
@@ -35,5 +35,5 @@ const roofs = streets.slice(0, -1).flatMap((x, i) => [-410, -205, 0, 205].flatMa
   )}
   <ellipse cx="270" cy="269" rx="17" ry="7" fill="#0F1C27" />
   <path d="M265 268V150h10v118z" fill="#AEBCC6" /><path d="M265 268V150h3.500v118z" fill="#E8EEF1" />
-  <g transform="translate(270 56) scale(.5)"><SignLogo name={name} bare /></g>
+  <g transform="translate(270 56) scale(.5)"><Signs name={name} /></g>
 </svg>

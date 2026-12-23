@@ -1,6 +1,9 @@
 ---
 import '../styles/page.css';
 import '../styles/menu.css';
+import { Image } from 'astro:assets';
+import hot from '../assets/photos/sauce-hot.webp';
+import white from '../assets/photos/sauce-white.webp';
 import Base from '../layouts/Base.astro';
 import Delivery from '../components/menu/Delivery.astro';
 import Plate from '../components/menu/Plate.astro';
@@ -27,6 +30,10 @@ const sections = [...menu.map(s => ({ label: short[s.id] ?? s.title, href: `#${s
       <div class="second"><Prices section={salads} /><Prices section={grill} /></div>
       <Prices section={drinks} />
       <aside><p>Prices can change. The board at the window has the last word.</p></aside>
+    </div>
+    <div class="pour">
+      <Image src={white} alt="White sauce poured over a chicken platter, with green and hot sauce on the side" widths={[400, 800]} sizes="50vw" quality={80} style="object-position:50% 62%" />
+      <Image src={hot} alt="Hot sauce poured over a platter, with white, green and hot sauce on the side" widths={[400, 800]} sizes="50vw" quality={80} style="object-position:50% 74%" />
     </div>
     {site.delivery.length > 0 && <Delivery links={site.delivery} />}
   </main>

@@ -2,7 +2,7 @@
 .prices p{margin:8px 0 0;max-width:46ch}
 
 /* blue paint, with the seams and rivets of the truck's panels */
-.counter{position:relative;padding-inline:var(--pad);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-template-rows:1fr auto auto 1fr;column-gap:clamp(28px,5vw,84px);padding-top:104px;padding-bottom:58px;
+.counter{position:relative;padding-inline:var(--pad);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-template-rows:1fr auto auto 1fr;column-gap:clamp(28px,5vw,84px);padding-top:150px;padding-bottom:58px;
   background:radial-gradient(circle at 50% 50%,#3D83BA 2.4px,#fff6 2.6px 3.4px,#0000 3.8px) 0 88px/38px 16px repeat-x,linear-gradient(#3D83BA,#3D83BA) 0 106px/100% 2px no-repeat,linear-gradient(#86C6F4,#6BB5EA 30%,#5AA7E0)}
 .counter::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24px;
   background:radial-gradient(circle,#74848F 2.4px,#0000 3px) 0 0/54px 24px,linear-gradient(#F6F9FA,#C3CFD7 45%,#8D9DA9);box-shadow:0 5px 0 #12304A2e}
@@ -27,14 +27,18 @@
 aside{grid-column:1/3;justify-self:center;padding:16px 26px 12px;background:#fff;box-shadow:0 2px 0 #12304A33;rotate:-.6deg}
 aside p{margin:0;text-wrap:balance}
 
+/* sauce going on, edge to edge */
+.pour{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#fff;padding-block:6px}
+.pour img{display:block;width:100%;height:clamp(200px,40vw,620px);object-fit:cover}
+
 /* order tickets, clipped to the steel rail over the grill */
 .delivery{padding:60px var(--pad) 64px;background:linear-gradient(#6BB5EA,#5AA7E0)}
 .delivery p{margin:8px 0 0;max-width:62ch}
 .tickets{list-style:none;position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:22px;margin:26px 0 0;padding:15px 18px 0}
 .tickets::before{content:"";position:absolute;z-index:1;left:0;right:0;top:0;height:28px;border-radius:5px;background:linear-gradient(#F6F9FA,#C3CFD7 45%,#8D9DA9);box-shadow:0 4px 0 #12304A33}
-.tickets a{display:grid;gap:2px;padding:36px 20px 30px;background:#fff;text-decoration:none;--z:12px;
+.tickets a{display:grid;justify-items:start;gap:14px;padding:36px 20px 30px;background:#fff;text-decoration:none;--z:12px;
   mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/var(--z) 100%}
-.tickets b{font:900 clamp(29px,2.7vw,36px)/1 Londrina,Impact,sans-serif}
+.tickets b{display:block;margin-top:3px;font:900 clamp(29px,2.7vw,36px)/1 Londrina,Impact,sans-serif}
 .tickets a:hover{background:var(--cap)}
 .tickets li:has(:focus-visible){outline:3px solid var(--navy);outline-offset:4px}
 

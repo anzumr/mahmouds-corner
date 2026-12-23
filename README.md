@@ -2,7 +2,7 @@
 
 A static site with three pages:
 
-- **Home** opens with an animation: the truck pulls up, Mahmoud leans out of the window, his platter gets loaded, and the scene settles.
+- **Home** opens with an animation: the truck pulls up, Mahmoud leans out of the window, his platter gets loaded, and the scene settles. Below it: who Mahmoud is.
 - **Menu** lists everything on the truck's board and links to the delivery apps. His platter grows into its main picture when you go there.
 - **Visit** ("Find the truck") has the hours, the corner on a map, the subway and catering.
 
@@ -14,7 +14,7 @@ A static site with three pages:
 | `npm run dev` | work on it at http://localhost:4321 |
 | `npm test` | camera, visit, link and menu rules (under a second) |
 | `npm run build` then `npm run test:e2e` | real-browser checks, including every failure case below |
-| `npm run stills` | redraw the fallback pictures, the parked truck, link-preview picture and favicon after changing the art, then build again |
+| `npm run stills` | redraw the fallback pictures, the parked truck, the logo, link-preview picture and favicon after changing the art, then build again |
 
 `npm run build` writes the whole site to `dist/`. Any static host can serve it.
 
@@ -25,6 +25,8 @@ Everything about the business is in `src/config/site.ts`. A value left `null` hi
 - `address`: where the truck parks. Shown on every page and used for directions.
 - `hours`: opening hours, on the 24-hour clock (`24` is midnight). They feed the visit page, both footers and what search engines read. The tests check that every day is covered once.
 - `delivery`: the "Order on" tickets under the menu, best one for the truck first. Paste links without anything from the `?utm_…` or `rwg_token` part: those codes credit the order to whoever made the link. The tests refuse them. An empty list hides delivery everywhere.
+- `story`: the few sentences about Mahmoud on the home page.
+- `icon`, on delivery and profile links: which logo to show. The logos are in `src/assets/brands/`; `BrandIcon.astro` holds each company's colour.
 - `profiles`: Instagram, Facebook and Yelp links in the footers. `social` holds the names as painted on the truck's door, which only the artwork uses.
 - `phone`: orders and catering. `subway`: a line under the hours, and the station sign on the map.
 - `menuPath`, `visitPath`: `null` removes the links to that page.
@@ -63,4 +65,4 @@ For testing, `/?intro=play` forces it and `/?intro=skip` skips it.
 - `src/intro/scenery.ts`: skyline, mural, wheels. Drawn at build time.
 - `src/components/intro/`: street, truck, Mahmoud, platter. `src/styles/intro.css` holds the finished pose; the animation always ends on it.
 - `src/pages/menu.astro` and `visit.astro`, with their parts in `src/components/menu/`, `visit/` and `page/` (shared header and footer) and styles in `src/styles/`. Neither page ships JavaScript.
-- `tools/art/`: how the artwork was cut. Run in this order with Python, Pillow, NumPy, SciPy and OpenCV: `refine_logo.py`, `cut_man.py`, `cut_arms.py`, `cut_dish.py`, `cut_sauces.py`, `cut_cones.py`, `flatten_dish.py` (the menu's platter picture). The logo has no arms, so his were drawn onto it with Canva's image tool (`source/arms.png`); `cut_arms.py` keeps the hoodie, arms and hands, matches them to the logo's colours, and leaves the face untouched. `hd/` holds the enlarged originals (made with Real-ESRGAN's `x4plus-anime` model).
+- `tools/art/`: how the artwork was cut. Run in this order with Python, Pillow, NumPy, SciPy and OpenCV: `refine_logo.py`, `cut_man.py`, `cut_arms.py`, `cut_dish.py`, `cut_sauces.py`, `cut_cones.py`, `flatten_dish.py` (the menu's platter picture), `cut_owner.py` (Mahmoud's photo, from the collage; scaled but not retouched), `photos.py` (the food photos). The logo has no arms, so his were drawn onto it with Canva's image tool (`source/arms.png`); `cut_arms.py` keeps the hoodie, arms and hands, matches them to the logo's colours, and leaves the face untouched. `hd/` holds the enlarged originals (made with Real-ESRGAN's `x4plus-anime` model).

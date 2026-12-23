@@ -47,13 +47,13 @@ for (const [w, h] of [[320, 568], [390, 844], [768, 1024], [1024, 700], [1440, 9
   expect(hidden).toBe(false); await page.close();
 });
 test('first visit stays under 400 KB', async ({ page }) => {
-  let bytes = 0; page.on('response', async r => { bytes += (await r.body().catch(() => Buffer.alloc(0))).length; });
-  await page.goto('/menu/', { waitUntil: 'networkidle' }); expect(bytes / 1024).toBeLessThan(400);
+  const got: Promise<number>[] = []; page.on('response', r => got.push(r.body().then(b => b.length).catch(() => 0)));
+  await page.goto('/menu/', { waitUntil: 'networkidle' }); const kb = (await Promise.all(got)).reduce((a, b) => a + b, 0) / 1024; console.log(`menu page: ${Math.round(kb)} KB`); expect(kb).toBeLessThan(400);
 });
 
 test('Get delivery on the home page lands on the ordering links', async ({ page }) => {
   await page.goto('/?intro=skip'); await page.getByRole('link', { name: 'Get delivery' }).click(); await page.waitForURL('**/menu/#delivery');
-  for (const d of site.delivery) { const a = page.locator('#delivery').getByRole('link', { name: d.label }); await expect(a).toBeInViewport({ ratio: 1 }); await expect(a).toHaveAttribute('href', d.href); }
+  for (const d of site.delivery) { const a = page.locator('#delivery').getByRole('link', { name: d.label }); await expect(a).toBeInViewport({ ratio: 1 }); await expect(a).toHaveAttribute('href', d.href); await expect(a.locator('svg, img')).toBeVisible(); }
 });
 test('a wrong address leads somewhere useful', async ({ page }) => {
   await page.goto('/404.html'); await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

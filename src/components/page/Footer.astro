@@ -1,10 +1,11 @@
 ---
 /** The road at the bottom of the page. On phones its buttons stay fixed to the bottom of the screen. */
+import BrandIcon from './BrandIcon.astro';
 import { openingTimes, site, type Action, type Link, unbroken } from '../../config/site';
-interface Props { actions: Action[]; more?: Link[] }
-const { actions, more = [] } = Astro.props;
+interface Props { actions?: Action[]; more?: Link[] }
+const { actions = [], more = [] } = Astro.props;
 ---
-<footer>
+<footer class:list={[actions.length > 0 && 'bar']}>
   <p>
     <b>{site.tagline}</b>
     {site.address && <span>{unbroken(site.address)}</span>}
@@ -12,7 +13,29 @@ const { actions, more = [] } = Astro.props;
     {site.phone && <span>Orders: {site.phone}</span>}
   </p>
   <div class="end">
-    <div class="order">{actions.map(a => <a class:list={['btn', !a.primary && 'line']} href={a.href}>{a.label}</a>)}</div>
-    <div class="more">{[...more, ...site.profiles].map(l => <a href={l.href}>{l.label}</a>)}</div>
+    {actions.length > 0 && <div class="order">{actions.map(a => <a class:list={['btn', !a.primary && 'line']} href={a.href}>{a.label}</a>)}</div>}
+    {more.length > 0 && <div class="more">{more.map(l => <a href={l.href}>{l.label}</a>)}</div>}
+    <div class="more social">{site.profiles.map(l => <a href={l.href}>{l.icon && <BrandIcon icon={l.icon} size={30} />}{l.label}</a>)}</div>
   </div>
 </footer>
+<style>
+footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:26px 40px;padding:58px var(--pad) 40px;color:#fff;
+  background:linear-gradient(#0F1C27 6px,#0000 6px 22px,#F2C230 22px 26px,#0000 26px 32px,#F2C230 32px 36px,#0000 36px),var(--road)}
+footer p{margin:0;display:grid;gap:4px;text-wrap:balance}
+footer p b{font-weight:800;font-size:21px;line-height:1.25}
+.end{display:grid;gap:12px;justify-items:end}
+.order{display:flex;gap:12px}
+.more{display:flex;flex-wrap:wrap;gap:0 24px}
+.more a{display:flex;align-items:center;min-height:44px;font-weight:800;text-underline-offset:5px;text-decoration-thickness:2px;color:inherit}
+.more a:hover{color:var(--cap)}
+
+.social{column-gap:16px}
+.social a{gap:9px;text-decoration:none}
+.social a:hover{text-decoration:underline}
+@media(max-width:1020px){.end{justify-items:start}}
+@media(max-width:760px){
+  .bar{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+  .order{position:fixed;z-index:4;left:0;right:0;bottom:0;padding:12px 16px max(12px,env(safe-area-inset-bottom));background:var(--navy)}
+  .order .btn{flex:1;padding-inline:8px;font-size:17px}
+}
+</style>

@@ -2,7 +2,7 @@
 import '../styles/page.css';
 import '../styles/visit.css';
 import { Image } from 'astro:assets';
-import platter from '../assets/menu/platter.webp';
+import trays from '../assets/photos/trays.webp';
 import truck from '../assets/visit/truck.webp';
 import Base from '../layouts/Base.astro';
 import Footer from '../components/page/Footer.astro';
@@ -17,8 +17,6 @@ const links = [
   ...(site.menuPath ? [{ label: 'Menu', href: site.menuPath }] : []),
   ...(site.menuPath && site.delivery.length ? [{ label: 'Delivery', href: `${site.menuPath}#delivery` }] : []),
 ];
-/** Trays laid out for a crowd, each turned a little so they don't look copied. */
-const trays = [0, 205, 95, 290, 150, 40, 250];
 ---
 <Base title="Hours, location and catering: Mahmoud’s Corner" description="Find the blue halal truck at 34th Ave and Steinway St in Astoria, Queens. Opening hours, map, nearest subway and catering orders.">
   <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(business(site)).replace(/</g, '\\u003c')} />
@@ -51,7 +49,7 @@ const trays = [0, 205, 95, 290, 150, 40, 250];
           <p>Catering orders are taken by phone. Call in advance with your date, how many people you’re feeding, and what you’d like from the menu.</p>
           <p class="go"><a class="btn" href={telHref(site.phone)}>Call {site.phone}</a></p>
         </div>
-        <div class="trays" aria-hidden="true">{trays.map(r => <Image src={platter} alt="" widths={[420]} sizes="300px" quality={82} style={`rotate:${r}deg`} />)}</div>
+        <Image class="trays" src={trays} alt="Trays of chicken, kofta and beef over rice with white and hot sauce" widths={[500, 900, 1200]} sizes="(max-width: 760px) 100vw, 52vw" quality={80} />
       </section>
     )}
   </main>
