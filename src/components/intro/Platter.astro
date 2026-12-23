@@ -1,0 +1,19 @@
+---
+/** The platter. Food pieces are cut from the real photo and stack in this order. */
+import dish from '../../assets/intro/dish.json';
+const art = import.meta.glob<{ default: ImageMetadata }>('../../assets/intro/*.webp', { eager: true });
+const src = (n: string) => art[`../../assets/intro/${n}.webp`].default;
+const [x0, y0, x1, y1] = dish.tray, W = x1 - x0, H = y1 - y0;
+const food = (['bed', 'eggplant', 'kofta1', 'kofta2', 'fries', 'chickenA', 'chickenB', 'chickenC', 'sauces'] as const).map(name => {
+  const [a, b, c, d] = dish[name], pc = (v: number, t: number) => `${((v / t) * 100).toFixed(3)}%`;
+  return { name, img: src(name), style: `left:${pc(a - x0, W)};top:${pc(b - y0, H)};width:${pc(c - a, W)};height:${pc(d - b, H)}` };
+});
+const tray = src('tray');
+---
+<div class="dish" id="dish">
+  <div class="plane" id="plane">
+    <div class="under"></div>
+    <img class="tray" src={tray.src} alt="" width={tray.width} height={tray.height} />
+    {food.map(f => <img data-food={f.name} src={f.img.src} style={f.style} alt="" width={f.img.width} height={f.img.height} />)}
+  </div>
+</div>

@@ -1,0 +1,16 @@
+---
+/** Decides, before first paint, whether the opening plays. Home page only. */
+import { SEEN_KEY } from '../../intro/visit';
+---
+{/* Same rules as decideMode() in intro/visit.ts, run before first paint so returning visitors never see a flash of the intro.
+    If the page's script never takes over within 5 s, the still picture is shown instead of an empty street. */}
+<script is:inline define:vars={{ KEY: SEEN_KEY }}>
+  (function () {
+    var r = document.documentElement, q = location.search, seen = false;
+    try { seen = localStorage.getItem(KEY) !== null; } catch (e) {}
+    var c = navigator.connection || {}, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    r.dataset.intro = calm ? 'still' : /[?&]intro=play\b/.test(q) ? 'play' : seen || c.saveData || /[?&]intro=skip\b/.test(q) ? 'still' : 'play';
+    r.dataset.state = 'loading';
+    setTimeout(function () { if (r.dataset.state === 'loading') { r.dataset.intro = 'failed'; r.dataset.state = 'done'; } }, 5000);
+  })();
+</script>

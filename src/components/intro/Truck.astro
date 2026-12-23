@@ -1,0 +1,194 @@
+---
+/** The truck, drawn from the photo. Units: truck units (see camera.ts). Everything here is decoration, so it is hidden from screen readers. */
+import coneChicken from '../../assets/intro/cone-chicken.webp';
+import coneBeef from '../../assets/intro/cone-beef.webp';
+import { site } from '../../config/site';
+import { rivets, wheel } from '../../intro/scenery';
+import Badge from './Badge.astro';
+import Mahmoud from './Mahmoud.astro';
+
+const bulbs = Array.from({ length: 22 }, (_, i) => 392 + i * 52);
+const body = 'M376 66H1486Q1502 66 1502 82V616H60Q46 616 46 600V446Q46 404 84 392L238 344Q252 340 258 326L352 84Q360 66 376 66Z';
+// the real truck carries its registered address on the door
+const doorLines = [site.name, ...(site.registeredAddress ?? 'Queens, New York').split(', ').reduce<string[]>((l, p, i) => (i < 2 ? [...l, p] : [...l.slice(0, -1), `${l.at(-1)}, ${p}`]), [])];
+const foods = [
+  '<g fill="#A8652B" stroke="#6B3813" stroke-width="1"><circle cx="-6" cy="3" r="6"/><circle cx="6" cy="3" r="6"/><circle cy="-6" r="6"/></g><path d="M-8 1h.1M4 1h.1M-2-8h.1M2-4h.1M8 5h.1" stroke="#E0A761" stroke-width="2" stroke-linecap="round"/>',
+  '<path d="M-14 5L13-6M-12 10L14-1" stroke="#8A6A3A" stroke-width="1.600"/><g stroke-linecap="round" stroke-width="6.500"><path d="M-8 2.500L8-4" stroke="#6E3418"/><path d="M-6 8L9 1.700" stroke="#8C4722"/></g>',
+  '<path d="M-10 9L4-12q8-1 9 6L-2 12q-6 2-8-3z" fill="#F0D9A6" stroke="#A9803F" stroke-width="1"/><path d="M4-12q8-1 9 6-6 3-9-6z" fill="#8C4722"/><path d="M5-10l6 4" stroke="#6FAE4B" stroke-width="2.500"/><path d="M-9 8L-1 12" stroke="#fff" stroke-width="4"/>',
+  '<path d="M-12 8L11-9M-9 12L14-5" stroke="#8A6A3A" stroke-width="1.500"/><g fill="#D98A34" stroke="#8C4F16" stroke-width="1"><rect x="-9" y="0" width="7" height="7" rx="2" transform="rotate(-36 -5 3)"/><rect x="0" y="-7" width="7" height="7" rx="2" transform="rotate(-36 3 -3)"/><rect x="-4" y="5" width="7" height="7" rx="2" transform="rotate(-36 0 8)"/><rect x="5" y="-2" width="7" height="7" rx="2" transform="rotate(-36 8 1)"/></g><path d="M-3 1l3-2M2 6l3-2" stroke="#4E9B3E" stroke-width="3"/>',
+  '<rect x="-14" y="-6" width="28" height="7" rx="3.500" fill="#D9973F" transform="rotate(-8)"/><path d="M-13 1q13-6 26-2" stroke="#6FAE4B" stroke-width="3" fill="none"/><rect x="-13" y="1" width="27" height="5" rx="2.500" fill="#7A3418" transform="rotate(-8)"/><rect x="-14" y="5" width="28" height="6" rx="3" fill="#E8B25E" transform="rotate(-8)"/>',
+  '<path d="M-13 6q13 8 26 0l-3 6q-10 5-20 0z" fill="#F4D77A"/><g fill="#6E3418" stroke="#431C0A" stroke-width="1"><path d="M-11 5l3-9 6 1-1 9zM-3 5L0-8l7 3-2 10zM5 6l3-7 5 3-3 6z"/></g>',
+  '<ellipse cy="2" rx="14" ry="11" fill="#D5DEE4"/><ellipse cy="1" rx="12" ry="9" fill="#F2B648"/><path d="M-11 0q4-9 11-7l-1 10z" fill="#8C4722"/><path d="M1-6q9 0 10 7l-9 3z" fill="#6FAE4B"/><path d="M-6-3q6 3 12-1" stroke="#fff" stroke-width="2.500" fill="none"/>',
+];
+const scallop = Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * Math.PI * 2, b = ((i + 0.5) / 28) * Math.PI * 2, c = ((i + 1) / 28) * Math.PI * 2, p = (r: number, t: number) => `${(Math.cos(t) * r).toFixed(1)} ${(Math.sin(t) * r).toFixed(1)}`; return `${i ? '' : `M${p(46, a)}`}Q${p(51.5, b)} ${p(46, c)}`; }).join('') + 'Z';
+const menuRows = (k: 'left' | 'price') => [8, 83].flatMap(x => [62, 136].flatMap(y => Array.from({ length: 7 }, (_, i) => (k === 'left' ? `M${x} ${y + i * 7.5}h${30 + ((i * 13 + x) % 13)}` : `M${x + 49} ${y + i * 7.5}h9`)))).join('');
+const cones = [
+  { kind: 'beef', src: coneBeef.src, x: 584, y: 204, w: 72, h: 226 },
+  { kind: 'beef', src: coneBeef.src, x: 768, y: 204, w: 72, h: 226 },
+  { kind: 'chicken', src: coneChicken.src, x: 664, y: 180, w: 96, h: 252 },
+];
+---
+<div class="truck" id="truck" aria-hidden="true">
+  <svg class="chassis" viewBox="-60 540 1640 220" width="1640" height="220">
+    <ellipse cx="760" cy="729" rx="790" ry="17" fill="#13202B" />
+    <path d="M120 596H1492V648H1330L1300 664H330L300 650H120Z" fill="#18242F" />
+    <path d="M560 640h420v22q0 6-6 6H566q-6 0-6-6z" fill="#24333F" /><path d="M580 640v28M700 640v28M820 640v28M940 640v28" stroke="#111C25" stroke-width="4" />
+    <!-- step, tank, exhaust, mud flaps -->
+    <path d="M404 640h124v12H404z" fill="#93A3AF" /><path d="M404 640h124v4H404z" fill="#D5E0E7" /><path d="M416 652h8v-20h-8zM508 652h8v-20h-8z" fill="#5E6E79" />
+    <rect x="1000" y="626" width="72" height="38" rx="16" fill="#EEF2F4" /><path d="M1000 648h72q-2 16-16 16h-40q-14 0-16-16z" fill="#C3CDD4" /><path d="M994 634h8v20h-8z" fill="#93A3AF" />
+    <path d="M1330 652h126v10h-126z" fill="#7F919D" /><ellipse cx="1456" cy="657" rx="5" ry="7" fill="#0B1218" />
+    <path d="M334 640h12v44h-14zM1266 640h12v44h-14z" fill="#0F1820" />
+    <path d="M1488 582h42q6 0 6 6v20q0 6-6 6h-42z" fill="#F2F5F7" /><path d="M1488 602h48v6q0 6-6 6h-42z" fill="#B9C6CF" />
+  </svg>
+  {[238, 1170].map(x => <svg class="wheel" style={`left:${x - 90}px`} viewBox="-90 -90 180 180" width="180" height="180" set:html={wheel(0, 0)} />)}
+
+  <div class="body" id="body">
+    <div class="smoke" id="smoke">{Array.from({ length: 9 }, (_, i) => <i style={`--i:${i}`} />)}</div>
+
+    <svg class="shell" viewBox="-20 -40 1580 700" width="1580" height="700">
+      <defs>
+        <clipPath id="bodyClip"><path d={body} /></clipPath>
+        <clipPath id="doorGlass"><rect x="396" y="150" width="132" height="186" rx="12" /></clipPath>
+        <linearGradient id="paint" x2="0" y2="1"><stop offset="0" stop-color="#86C6F4" /><stop offset=".16" stop-color="#6BB5EA" /><stop offset=".62" stop-color="#5AA7E0" /><stop offset="1" stop-color="#4690CB" /></linearGradient>
+        <linearGradient id="steel" x2="0" y2="1"><stop offset="0" stop-color="#F6F9FA" /><stop offset=".5" stop-color="#C3CFD7" /><stop offset="1" stop-color="#8D9DA9" /></linearGradient>
+        <radialGradient id="glow"><stop offset="0" stop-color="#FF9A2E" stop-opacity=".95" /><stop offset=".55" stop-color="#E2571B" stop-opacity=".5" /><stop offset="1" stop-color="#2B1A12" stop-opacity="0" /></radialGradient>
+      </defs>
+
+      <!-- roof kit -->
+      <g fill="#8D9BA6"><path d="M880 18h120l10 34H870z" /><rect x="896" y="4" width="88" height="16" rx="5" fill="#B4C0C9" /><path d="M888 26h104M884 34h112M880 42h120" stroke="#6C7B87" stroke-width="3" /></g>
+      <rect x="1180" y="22" width="150" height="32" rx="6" fill="#B4C0C9" /><path d="M1180 40h150v14h-150z" fill="#8D9BA6" /><path d="M1196 28v20M1210 28v20M1224 28v20M1238 28v20M1252 28v20" stroke="#8494A0" stroke-width="4" /><circle cx="1298" cy="37" r="11" fill="#8494A0" /><circle cx="1298" cy="37" r="4" fill="#C9D3DA" />
+      <path d="M560 40h54v12h-54z" fill="#B4C0C9" /><path d="M566 34h42v7h-42z" fill="#D9E1E6" />
+
+      <!-- body panels -->
+      <g clip-path="url(#bodyClip)">
+        <rect x="0" y="40" width="1540" height="600" fill="url(#paint)" />
+        <path d="M40 536H1510V640H40Z" fill="#3D86C2" opacity=".45" />
+        <path d="M46 446Q46 404 84 392L238 344L246 372L96 420Q74 428 74 456V616H40Z" fill="#92CDF7" />
+        <!-- soft reflections in the paint -->
+        <g fill="#fff" opacity=".13"><path d="M1310 74h60l-190 542h-60zM1392 74h22l-190 542h-22zM560 74h44L540 260V160z" /><path d="M100 430l110-34-40 220H96z" /></g>
+        <path d="M46 600H1502" stroke="#2F75AE" stroke-width="5" />
+        <circle cx="238" cy="640" r="113" fill="#13202B" /><circle cx="1170" cy="640" r="113" fill="#13202B" />
+        <g fill="none" stroke="#2F75AE" stroke-width="7"><circle cx="238" cy="640" r="117" /><circle cx="1170" cy="640" r="117" /></g>
+        <g fill="none" stroke="#9AD3F8" stroke-width="3"><path d="M118 616A122 122 0 0 1 356 612M1050 616A122 122 0 0 1 1288 612" /></g>
+      </g>
+      <path d={body} fill="none" stroke="#2C6EA4" stroke-width="3" />
+
+      <!-- roll-out awning with its purple light strip -->
+      <path d="M362 46H1512V76H350Z" fill="url(#steel)" /><path d="M362 46H1512V52H359Z" fill="#6C46A8" /><path d="M362 46H1512V48H361Z" fill="#B79BF0" />
+      <path d="M351 72H1512V78H349Z" fill="#8FA0AC" /><path d="M356 60H1512" stroke="#fff" stroke-width="2.500" opacity=".8" />
+      <path d="M1498 42h20v38h-20zM346 80l14-38h16l-14 38z" fill="#DCE4E9" stroke="#8FA0AC" stroke-width="2" />
+      <g fill="#5E6E79">{[520, 700, 880, 1060, 1240, 1420].map(x => <><rect x={x - 9} y="53" width="18" height="22" rx="3" fill="#B7C4CD" /><circle cx={x} cy="59" r="2.600" /><circle cx={x} cy="69" r="2.600" /></>)}</g>
+      <g id="bulbs" fill="#FFE27A" stroke="#C99A2E" stroke-width="1">{bulbs.map(x => <circle cx={x} cy="82" r="4.500" />)}</g>
+
+      <!-- seams, rails, rivets -->
+      <g fill="none" stroke="#2F78B0" stroke-width="2.500"><path d="M258 348V508" /><path d="M556 122V600" /><path d="M560 478H1502" /><path d="M932 92V474M1326 92V474" opacity=".55" /><path d="M46 470H140" opacity=".6" /></g>
+      <path d="M560 474H1502" stroke="#A9DAF9" stroke-width="3" /><path d="M560 482H1502" stroke="#2F78B0" stroke-width="2" opacity=".5" />
+      <Fragment set:html={rivets([570, 92, 1490, 92, 24], [566, 104, 566, 590, 27], [1492, 104, 1492, 466, 27], [576, 592, 1040, 592, 24], [938, 104, 938, 190, 22], [1320, 104, 1320, 190, 22])} />
+
+      <!-- hood -->
+      <path d="M66 424l154-48M70 436l150-47" stroke="#2F78B0" stroke-width="2.500" fill="none" /><path d="M84 392L238 344" stroke="#BFE3FB" stroke-width="4" />
+      <rect x="196" y="398" width="24" height="16" rx="3" fill="#C9A24A" stroke="#2F78B0" stroke-width="2" /><path d="M200 406h16" stroke="#7C5E1E" stroke-width="2" />
+      <path d="M232 496h54v9h-54z" fill="#1E3A50" /><circle cx="258" cy="500.500" r="6" fill="#1E3A50" />
+      <rect x="54" y="446" width="26" height="46" rx="10" fill="#E9F1F5" stroke="#2F78B0" stroke-width="2" /><rect x="58" y="451" width="16" height="36" rx="7" fill="#FFF3B8" /><circle cx="112" cy="470" r="10" fill="#F08A24" stroke="#A5530E" stroke-width="2" /><circle cx="112" cy="494" r="4" fill="#A5271C" /><path d="M54 520h22M54 530h22M54 540h22" stroke="#1E3A50" stroke-width="4" />
+      <path d="M12 556h46q6 0 6 6v44q0 16-10 16H18q-6 0-6-6z" fill="#F2F5F7" /><path d="M12 602h52v4q0 16-10 16H18q-6 0-6-6z" fill="#B9C6CF" /><path d="M12 574h52" stroke="#CBD6DD" stroke-width="3" />
+      <path d="M392 88h30l-12 14h-12z" fill="#0F2A3D" /><circle cx="407" cy="94" r="3.500" fill="#FFB347" />
+
+      <!-- cab glass -->
+      <path d="M270 346L334 168Q340 152 356 152H370V346Z" fill="#1E3A50" /><path d="M280 338L340 172Q344 162 356 162H362V338Z" fill="#14222D" /><path d="M296 334L352 180H360L322 334Z" fill="#33505F" /><path d="M284 336q8-54 30-60 14 8 12 60z" fill="#6E5A2C" />
+      <!-- door -->
+      <path d="M382 122H546V602H424L382 470Z" fill="#fff" opacity=".07" /><path d="M382 122H546V602H424L382 470Z" fill="none" stroke="#2F78B0" stroke-width="3" /><path d="M386 126H542V598H427L386 469Z" fill="none" stroke="#A9DAF9" stroke-width="1.500" opacity=".7" />
+      <path d="M382 118h164v5H382z" fill="#2F78B0" />
+      <rect x="390" y="144" width="144" height="198" rx="15" fill="#1E3A50" /><rect x="396" y="150" width="132" height="186" rx="12" fill="#14222D" />
+      <g clip-path="url(#doorGlass)">
+        <path d="M404 336V226q0-14 16-14h28q18 0 20 20l6 104z" fill="#2C3E4C" /><path d="M416 336V240q0-8 8-8h12q10 0 12 14l5 90z" fill="#3E5362" /><path d="M426 208v-12q0-6 6-6h20q6 0 6 6v12z" fill="#2C3E4C" />
+        <path d="M398 300q22-34 40-30" stroke="#0A131A" stroke-width="7" fill="none" /><path d="M396 158h132v26H396z" fill="#0B141B" />
+        <path d="M478 150v186M484 150v186" stroke="#5E6E79" stroke-width="3" /><path d="M420 336L486 150h28l-66 186zM500 336l30-86v40l-16 46z" fill="#9CC7DD" opacity=".28" />
+      </g>
+      <path d="M390 338h144v8H390z" fill="#17303F" />
+      <!-- mirror -->
+      <path d="M284 200h84M284 316h84" stroke="#14222D" stroke-width="6" /><rect x="262" y="184" width="28" height="98" rx="10" fill="#0F1A23" /><rect x="267" y="190" width="14" height="86" rx="6" fill="#7FA7BD" /><path d="M268 236l12-30v24l-12 30z" fill="#C5E0EE" /><rect x="262" y="290" width="28" height="40" rx="10" fill="#0F1A23" /><ellipse cx="274" cy="310" rx="7" ry="13" fill="#7FA7BD" />
+      <!-- door hardware and lettering -->
+      <path d="M504 416h26q4 0 4 4v16q0 4-4 4h-26q-4 0-4-4v-16q0-4 4-4z" fill="#D5DEE4" stroke="#6C7B87" stroke-width="1.500" /><rect x="505" y="421" width="24" height="9" rx="2" fill="#7F919D" /><circle cx="517" cy="435.500" r="2" fill="#5E6E79" />
+      <path d="M383 168h7v26h-7zM383 420h7v26h-7z" fill="#C3CFD7" />
+      <g fill="#fff"><rect x="394" y="351" width="17" height="17" rx="3" /><rect x="394" y="371" width="17" height="17" rx="3" /><rect x="394" y="391" width="17" height="17" rx="3" /></g>
+      <g fill="none" stroke="#4E9BD6" stroke-width="1.700"><rect x="397.500" y="354.500" width="10" height="10" rx="3" /><circle cx="402.500" cy="359.500" r="2.400" /></g>
+      <path d="M403.500 388v-6.500h-2v-2.500h2v-1.600q0-3.400 3.400-3.400h1.800v2.500h-1.300q-1.300 0-1.300 1.200v1.300h2.500l-.4 2.500h-2.100V388z" fill="#4E9BD6" /><path d="M402.500 394v4M402.500 401v4M397.500 396.500l3.300 2M404.300 400.700l3.200 2M397.500 402.700l3.300-2M404.300 398.500l3.200-2" stroke="#4E9BD6" stroke-width="2" stroke-linecap="round" />
+      <g class="door-text"><text x="415" y="363.500">/{site.social.instagram}</text><text x="415" y="383.500">/{site.social.facebook}</text><text x="415" y="403.500">/{site.social.yelp}</text></g>
+      <g class="door-text big">{doorLines.map((t, i) => <text x="394" y={448 + i * 15}>{t}</text>)}</g>
+      <path d="M440 560h92" stroke="#2F78B0" stroke-width="2.500" /><path d="M440 568h92" stroke="#A9DAF9" stroke-width="1.500" opacity=".7" />
+
+      <!-- shawarma cabinets: blue hoods, brass uprights, glowing burners -->
+      <path d="M566 170L666 188V166Q714 184 762 166V188L858 170V192L762 208H662L566 192Z" fill="#2F6FA8" /><path d="M566 168L666 186V158Q714 176 762 158V186L858 168" fill="none" stroke="#9AD3F8" stroke-width="4" />
+      <g fill="#24140D"><path d="M578 180L662 196V446H578Z" /><path d="M846 180L762 196V446H846Z" /><path d="M662 168Q712 184 762 168V446H662Z" /></g>
+      <ellipse cx="620" cy="318" rx="46" ry="124" fill="url(#glow)" opacity=".75" /><ellipse cx="804" cy="318" rx="46" ry="124" fill="url(#glow)" opacity=".75" /><ellipse cx="712" cy="306" rx="54" ry="136" fill="url(#glow)" />
+      <g stroke="#FFC062" stroke-width="3" stroke-dasharray="10 5" opacity=".85"><path d="M592 218V420M650 224V420M774 224V420M832 218V420M674 200V426M750 200V426" /></g>
+      <g fill="none" stroke-width="9"><path d="M578 176V448M846 176V448" stroke="#EAD9AE" /><path d="M662 164V448M762 164V448" stroke="#FFF0C4" /></g>
+      <path d="M582.500 178V446M666.500 168V446M757.500 168V446M841.500 178V446" stroke="#B08A4A" stroke-width="2.500" />
+      <g stroke="#D5DEE4" stroke-width="5" stroke-linecap="round"><path d="M620 188V214M804 188V214M712 160V190" /></g><g fill="#93A3AF"><path d="M611 196h18v6h-18zM795 196h18v6h-18zM702 172h20v7h-20z" /></g>
+
+      <!-- serving window -->
+      <rect x="946" y="186" width="358" height="276" rx="4" fill="url(#steel)" /><rect x="946" y="186" width="358" height="276" rx="4" fill="none" stroke="#7F919D" stroke-width="2" />
+      <rect x="962" y="202" width="326" height="250" fill="#5C4330" />
+      <path d="M962 238H1288V452H962Z" fill="#C9D2D8" /><path d="M962 238H1288V452H962Z" fill="#6A4226" opacity=".62" />
+      <path d="M1044 238V452M1126 238V452M1208 238V452" stroke="#4B2F1C" stroke-width="2" opacity=".6" />
+      <!-- extractor hood and lamps -->
+      <path d="M962 202H1288V228L1262 246H988L962 228Z" fill="#A9B7C1" /><path d="M962 202H1288V212H962Z" fill="#7F919D" /><path d="M988 246H1262V252H988Z" fill="#FFE9A8" /><g fill="#5E6E79"><path d="M1010 216h46v16h-46zM1066 216h46v16h-46zM1122 216h46v16h-46zM1178 216h46v16h-46z" /></g>
+      <!-- utensils, shelves, containers -->
+      <path d="M974 262h60" stroke="#D5DEE4" stroke-width="3" /><path d="M982 262v34M1000 262v28M1018 262v36" stroke="#D5DEE4" stroke-width="3" /><circle cx="982" cy="300" r="7" fill="#B7C4CD" /><path d="M994 290h12v16h-12z" fill="#B7C4CD" /><path d="M1014 298l-3 16M1022 298l3 16" stroke="#B7C4CD" stroke-width="3" />
+      <path d="M1186 306h102v7h-102zM962 366H1288V374H962Z" fill="#2E1B10" />
+      <g fill="#D9E1E6" stroke="#93A3AF" stroke-width="1.500">{[0, 1, 2, 3, 4].map(i => <path d={`M1194 ${300 - i * 7}h44l-4 6h-36z`} />)}</g>
+      <rect x="1246" y="276" width="16" height="30" rx="4" fill="#C2412D" /><rect x="1266" y="272" width="16" height="34" rx="4" fill="#EFE6CF" /><path d="M1246 286h16v8h-16z" fill="#8F1D17" />
+      <g><rect x="974" y="330" width="44" height="36" rx="3" fill="#B7C4CD" /><path d="M974 338h44" stroke="#7F919D" stroke-width="2" /><rect x="1226" y="326" width="52" height="40" rx="4" fill="#AFBEC9" /><circle cx="1240" cy="356" r="3" fill="#DC352B" /><circle cx="1252" cy="356" r="3" fill="#2B3238" /></g>
+      <g fill="none" stroke="#7F919D" stroke-width="2"><path d="M954 192v264M1296 192v264" /></g><g fill="#5E6E79"><circle cx="954" cy="196" r="2.500" /><circle cx="1296" cy="196" r="2.500" /><circle cx="954" cy="454" r="2.500" /><circle cx="1296" cy="454" r="2.500" /></g>
+
+      <!-- rear: hatch, fuel cap, lamps -->
+      <g class="paint"><text x="1306" y="574" class="tag" textLength="172" lengthAdjust="spacingAndGlyphs">#TheBigBlue</text><text x="1306" y="592" class="small" textLength="172" lengthAdjust="spacingAndGlyphs">We cater for all occasions!</text></g>
+      <circle cx="1312" cy="508" r="10" fill="#1E3A50" /><circle cx="1312" cy="508" r="6" fill="#5E6E79" /><rect x="1486" y="516" width="16" height="50" rx="3" fill="#D8382F" stroke="#8F1D17" stroke-width="2" /><path d="M1486 540h16v10h-16z" fill="#FFB347" /><circle cx="1484" cy="100" r="5" fill="#D8382F" />
+      <g class="paint"><text class="order" x="1125" y="511" text-anchor="middle">ORDER HERE</text>{site.phone && <><text class="pickup" x="772" y="581">For pick up orders</text><text class="pickup" x="772" y="597">call {site.phone}</text></>}</g>
+
+      <!-- food badges, as painted along the other side of the truck -->
+      {foods.slice(0, 6).map((f, i) => <g transform={`translate(${618 + i * 62} 127)`}><circle r="24" fill="#FDEE84" stroke="#C99A2E" stroke-width="1" /><circle r="19" fill="#F7C63A" stroke="#DD8C2C" stroke-width="3.500" /><Fragment set:html={f} /><path d="M-11 15.500q11 5 22 0l1 5q-12 5-24 0z" fill="#fff" /></g>)}
+    </svg>
+
+    {cones.map(c => (
+      <div class={`spit ${c.kind}`} style={`left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px`}><i style={`background-image:url(${c.src})`} /></div>
+    ))}
+    <svg class="drip" viewBox="560 420 304 40" width="304" height="40"><path d="M582 430h76l-6 12h-64zM766 430h76l-6 12h-64zM668 430h88l-6 13h-76z" fill="#B7C4CD" /><path d="M582 430h76v3h-76zM766 430h76v3h-76zM668 430h88v3h-88z" fill="#F2F5F7" /><path d="M562 444H862V454H562Z" fill="#E6EDF1" /><path d="M562 452H862V458H562Z" fill="#8FA0AC" /></svg>
+
+    <svg class="ribbon" viewBox="500 420 420 220" width="420" height="220">
+      <path d="M520 462L570 452V556L508 566L538 512Z" fill="#C22A2E" /><path d="M900 462L850 452V556L912 566L882 512Z" fill="#C22A2E" /><path d="M526 468l38-8M531 481l33-6M895 468l-38-8M890 481l-33-6" stroke="#FFF9EA" stroke-width="3.500" stroke-linecap="round" stroke-dasharray="0 8.500" /><path d="M548 566L570 556V540L540 530ZM872 566L850 556V540L880 530Z" fill="#8F1D17" />
+      <path d="M534 480Q710 408 886 480L872 566Q710 496 548 566Z" fill="#DC352B" /><path d="M534 480Q710 408 886 480L884 492Q710 420 536 492Z" fill="#F05A4E" /><path d="M550 554Q710 484 870 554L872 566Q710 496 548 566Z" fill="#B3271F" />
+      <path d="M543 487Q710 419 877 487L865 555Q710 486 555 555Z" fill="none" stroke="#FFF9EA" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 9.050" />
+      <defs><path id="ribbonArc" d="M548 540Q710 470 872 540" /></defs>
+      <text class="rib rib-shade" text-anchor="middle" transform="translate(2 2.500)"><textPath href="#ribbonArc" startOffset="50%">MAHMOUD’S CORNER</textPath></text>
+      <text class="rib" text-anchor="middle"><textPath href="#ribbonArc" startOffset="50%">MAHMOUD’S CORNER</textPath></text>
+      <g transform="translate(710 584)"><path d={scallop} fill="#1E8A50" /><circle r="42" fill="#F4FBF2" /><circle r="42" fill="none" stroke="#2FA866" stroke-width="1.500" /><circle r="26" fill="none" stroke="#1E8A50" stroke-width="1.500" />
+        <defs><path id="sealTop" d="M-30.500 0A30.500 30.500 0 0 1 30.500 0" /><path id="sealBottom" d="M-38 0A38 38 0 0 0 38 0" /></defs>
+        <text class="seal" text-anchor="middle"><textPath href="#sealTop" startOffset="50%">HALAL FOOD</textPath></text><text class="seal" text-anchor="middle"><textPath href="#sealBottom" startOffset="50%">HALAL FOOD</textPath></text>
+        <circle cx="-34" cy="1" r="1.800" fill="#1E8A50" /><circle cx="34" cy="1" r="1.800" fill="#1E8A50" /><text class="hal" y="9" text-anchor="middle">حلال</text></g>
+    </svg>
+
+    <Badge />
+    <div class="glass"><div class="pane" id="paneL"><svg class="menu" viewBox="0 0 149 236" width="149" height="236">
+      <rect width="149" height="236" fill="#D8C0A2" /><path d="M0 0H74V38H0Z" fill="#7A4A22" /><path d="M75 0H149V38H75Z" fill="#B3321F" /><path d="M0 192H74V236H0Z" fill="#5E8F34" /><path d="M75 192H149V236H75Z" fill="#C9772B" />
+      <g><ellipse cx="36" cy="24" rx="28" ry="12" fill="#F3EBDD" /><path d="M14 22q8-14 24-10t20 10-20 10-24-10z" fill="#4A2413" /><path d="M48 18q12 0 12 8l-14 4z" fill="#4E8F2F" /><circle cx="92" cy="14" r="9" fill="#8C3A1B" /><circle cx="112" cy="24" r="10" fill="#D8422C" /><circle cx="132" cy="13" r="9" fill="#5E9B37" /><circle cx="128" cy="31" r="7" fill="#EBD9A0" />
+      <path d="M8 222q28-32 58-14l-4 16q-26 12-54-2z" fill="#D9973F" /><path d="M12 216q24-16 48-6" stroke="#fff" stroke-width="5" fill="none" /><path d="M16 224q22 6 40-2" stroke="#7A2F16" stroke-width="6" fill="none" /><path d="M86 210q26-22 52 0z" fill="#E8B25E" /><path d="M84 212h56v8H84z" fill="#5A2412" /><path d="M84 220h56v4H84z" fill="#6FAE4B" /><path d="M88 224h48q-2 8-10 8H98q-8 0-10-8z" fill="#E8B25E" /></g>
+      <g fill="#17120E"><path d="M8 44h58v11H8zM83 44h58v11H83zM8 118h58v11H8zM83 118h58v11H83z" /></g>
+      <g class="menu-head" text-anchor="middle"><text x="37" y="52.500">RICE PLATTER</text><text x="112" y="52.500">SALADS</text><text x="37" y="126.500">SANDWICHES</text><text x="112" y="126.500">DRINKS</text></g>
+      <g stroke-width="2.200"><path d={menuRows('left')} stroke="#3B2A1C" /><path d={menuRows('price')} stroke="#C22A22" /></g></svg></div></div>
+    <div class="glass in"><div class="pane" id="paneR"></div></div>
+
+    <Mahmoud />
+
+    <svg class="counter" viewBox="890 370 500 120" width="500" height="120">
+      <g id="bottles">
+        <g><path d="M916 384h8l3 14h-14z" fill="#F7F2E4" /><rect x="906" y="397" width="28" height="55" rx="7" fill="#FFFDF5" stroke="#CFC4A8" stroke-width="1.500" /><rect x="906" y="418" width="28" height="16" fill="#E9DFC6" /><path d="M911 402v44" stroke="#fff" stroke-width="3" /></g>
+        <g><path d="M950 384h8l3 14h-14z" fill="#8F1D17" /><rect x="940" y="397" width="28" height="55" rx="7" fill="#D8382F" stroke="#8F1D17" stroke-width="1.500" /><rect x="940" y="418" width="28" height="16" fill="#B3271F" /><path d="M945 402v44" stroke="#F47A6E" stroke-width="3" /></g>
+        <g><rect x="1318" y="404" width="50" height="48" rx="5" fill="#93A3AF" stroke="#5E6E79" stroke-width="1.500" /><rect x="1324" y="410" width="38" height="30" rx="3" fill="#F6F9FA" /><path d="M1332 410q12-20 24 0z" fill="#fff" stroke="#C3CFD7" stroke-width="1.500" /></g>
+      </g>
+      <path d="M892 450H1382V464H892Z" fill="#F1F5F7" /><path d="M892 450H1382V453H892Z" fill="#fff" /><path d="M892 464H1382V474H892Z" fill="#9FB1BD" /><path d="M926 474h16l-8 18h-6zM1330 474h16v18h-6z" fill="#7F919D" /><path d="M906 469h.1M980 469h.1M1060 469h.1M1140 469h.1M1220 469h.1M1300 469h.1M1370 469h.1" stroke="#5E6E79" stroke-width="4" stroke-linecap="round" />
+    </svg>
+
+  </div>
+  <div class="dust" id="dust">{Array.from({ length: 12 }, (_, i) => { const s = 32 + ((i * 17) % 34); return <i style={`width:${s}px;height:${s}px;left:${(i < 6 ? 245 : 1185) + ((i * 29) % 70)}px;top:${726 - s}px`} />; })}</div>
+</div>

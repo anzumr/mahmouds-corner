@@ -1,0 +1,40 @@
+---
+/** Everything behind and under the truck. */
+import { cap, cornerBuilding, manhattan, mural, rooftops } from '../../intro/scenery';
+const slabs = Array.from({ length: 70 }, (_, i) => `M${-2400 + i * 92} 690l-9 26`).join('');
+---
+<div class="sun" id="sun" aria-hidden="true"><svg width="1360" height="1360" viewBox="-680 -680 1360 1360" set:html={cap()} /></div>
+<div class="far" id="far" aria-hidden="true"><svg width="5628" height="831" viewBox="0 0 4200 620" set:html={manhattan()} /></div>
+<div class="near" id="near" aria-hidden="true"><svg width="4400" height="540" viewBox="0 0 4400 540" set:html={rooftops()} /></div>
+<div class="walk" aria-hidden="true"></div>
+<div class="road" aria-hidden="true"><i></i><i></i></div>
+
+<svg class="block" viewBox="-700 -140 3300 950" width="3300" height="950" aria-hidden="true">
+  <!-- painted wall -->
+  <g transform="translate(-620 236)">
+    <svg width="1020" height="456" viewBox="0 0 1020 456" overflow="hidden" set:html={mural()} />
+    <path d="M-14 -22H1034V2H-14Z" fill="#8E3B1E" /><path d="M-6 2H1026V10H-6Z" fill="#E08A55" /><path d="M0 436H1020V456H0Z" fill="#7C3218" />
+    <path d="M700 -22v-26h64v26zM180 -22v-40h40v40z" fill="#A84A26" />
+  </g>
+  <g transform="translate(1690 52)" set:html={cornerBuilding()} />
+  <!-- pavement -->
+  <path d={slabs} stroke="#D9AF66" stroke-width="2.5" /><path d="M-2400 690H4000" stroke="#FFE6B0" stroke-width="3" /><path d="M-2400 714H4000" stroke="#C9994F" stroke-width="5" />
+  <path d="M560 712h86v8h-86z" fill="#0F1C27" />
+  <!-- hydrant and litter basket -->
+  <g transform="translate(1648 634)"><path d="M10 76h38v6H10zM14 24h30v52H14z" fill="#C22A22" /><path d="M14 24q0-20 15-20t15 20z" fill="#DC352B" /><rect x="10" y="22" width="38" height="8" rx="3" fill="#F2C230" /><rect x="25" y="-3" width="8" height="9" rx="2" fill="#F2C230" /><circle cx="29" cy="48" r="9" fill="#F2C230" /><circle cx="29" cy="48" r="4.500" fill="#8F1D17" /><path d="M4 40h10v16H4zM44 40h10v16H44z" fill="#F2C230" /><path d="M18 26v48" stroke="#EE6A5F" stroke-width="4" /></g>
+  <g transform="translate(1722 632)"><path d="M2 8H56L49 82H9Z" fill="#1F4F3A" fill-opacity=".55" /><path d="M12 10l5 70M22 10l3 70M31 10l-1 70M41 10l-4 70M51 10l-8 70M4 28h50M6 46h46M8 64h42" stroke="#1F4F3A" stroke-width="2.500" fill="none" /><rect x="-2" y="2" width="62" height="9" rx="4" fill="#2C7A56" /></g>
+  <!-- road markings, as in the photo -->
+  <g fill="none" stroke="#E8EEF1" stroke-width="7" stroke-linejoin="round" opacity=".88"><path d="M1392 744L1290 755 1420 767" /><path d="M1500 744L1398 755 1528 767" /></g>
+  <g transform="translate(610 758)"><ellipse rx="66" ry="11" fill="#0F1C27" /><ellipse cy="-1.500" rx="60" ry="9" fill="#B79C78" /><ellipse cy="-1.500" rx="46" ry="6.500" fill="none" stroke="#7E6849" stroke-width="2" /><path d="M-40 -1.500H40M-30 -5.500H30M-30 2.500H30" stroke="#7E6849" stroke-width="1.500" /></g>
+  <!-- traffic light -->
+  <path d="M-170 716V-70" stroke="#23343F" stroke-width="16" /><path d="M-170 -58Q20 -92 244 -66" stroke="#23343F" stroke-width="9" fill="none" /><path d="M-190 700h40v16h-40z" fill="#23343F" />
+  <g transform="translate(206 -62)"><path d="M-3 -6h6v18h-6z" fill="#23343F" /><rect x="-20" y="10" width="40" height="104" rx="8" fill="#F2B91F" /><rect x="-20" y="10" width="9" height="104" rx="4" fill="#FFD75A" /><g fill="#3A2A0C"><circle cy="30" r="12.500" /><circle cy="62" r="12.500" /><circle cy="94" r="12.500" /></g><circle class="lamp" id="lampRed" cy="30" r="11" fill="#FF4A3A" /><circle class="lamp" id="lampGreen" cy="94" r="11" fill="#43E08A" opacity="0" /></g>
+</svg>
+
+<div class="birds" aria-hidden="true">
+  {[[760, 0], [838, 1], [990, 0]].map(([x, flip]) => (
+    <svg class="bird" style={`left:${x}px`} viewBox="0 0 60 48" width="50" height="40"><g transform={flip ? 'translate(60) scale(-1 1)' : undefined}>
+      <path d="M22 40l-3 8M30 40l-1 8" stroke="#D9573A" stroke-width="2.500" /><path d="M8 20q-2-10 7-11 8 0 9 9 16-3 32 14-8 1-13 5-8 7-20 4-11-4-15-21z" fill="#6E7F8C" /><path d="M10 21q5 9 13 2l1-7-9-6z" fill="#4C8F83" /><circle cx="13" cy="14" r="1.800" fill="#FFB84D" /><path d="M8 16l-7 3 7 2z" fill="#2B3238" />
+      <path class="wing" d="M22 23q12-7 28 8-12 6-22 1z" fill="#A9B7C1" /></g></svg>
+  ))}
+</div>

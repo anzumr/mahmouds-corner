@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import IntroGate from '../components/intro/IntroGate.astro';
+import Opening from '../components/intro/Opening.astro';
+import { site } from '../config/site';
+---
+<Base title="Mahmoud’s Corner: Egyptian-style halal over rice in Queens" description="Egyptian-style halal meat over rice from the blue truck in Queens, New York. On the corner since 1983.">
+  <IntroGate slot="head" />
+  <main><Opening site={site} /></main>
+</Base>

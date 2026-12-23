@@ -1,0 +1,34 @@
+---
+/** The opening scene. Default CSS is the finished pose, so the page is complete even if no animation ever runs. */
+import '../../styles/intro.css';
+import { actions, type Site } from '../../config/site';
+import Street from './Street.astro';
+import Truck from './Truck.astro';
+interface Props { site: Site }
+const { site } = Astro.props;
+const [first, ...rest] = site.name.split(' ');
+---
+<section class="stage" id="stage" aria-label="Welcome">
+  <h1 class="sr">{site.name}</h1>
+  <picture class="poster"><source media="(max-aspect-ratio: 17/20)" srcset="/poster-tall.webp" /><img src="/poster-wide.webp" alt="" loading="lazy" /></picture>
+  <div class="world" id="world">
+    <Street />
+    <Truck />
+    <div class="post" id="post" aria-hidden="true">
+      <div class="pole"><i></i></div>
+      <div class="signs">
+        <span class="sign up" id="signUp"><b>{first}</b></span>
+        <span class="sign lo" id="signLo"><b>{rest.join(' ')}</b></span>
+      </div>
+    </div>
+  </div>
+
+  <button class="skip" id="skip" type="button">Skip intro</button>
+  <button class="replay" id="replay" type="button">Replay</button>
+
+  <div class="cta" id="cta">
+    <p>{site.tagline}</p>
+    <div>{actions(site).map(a => <a class:list={['btn', !a.primary && 'line']} href={a.href}>{a.label}</a>)}</div>
+  </div>
+</section>
+<script>import '../../intro/boot';</script>

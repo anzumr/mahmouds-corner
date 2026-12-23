@@ -1,0 +1,97 @@
+import { expect, test, type Page } from '@playwright/test';
+import sharp from 'sharp';
+
+type Log = { name: string; at: number; detail?: string };
+/** Records every mc:intro event from the very first moment. */
+const listen = (page: Page) => page.addInitScript(() => { const w = window as any; w.__log = []; addEventListener('mc:intro', e => w.__log.push((e as CustomEvent).detail)); });
+const events = (page: Page) => page.evaluate(() => (window as any).__log as Log[]);
+const state = (page: Page, s: string, timeout = 15_000) => expect(page.locator('html')).toHaveAttribute('data-state', s, { timeout });
+const seen = (page: Page) => page.addInitScript(() => localStorage.setItem('mc-intro-v1', '1'));
+const usable = async (page: Page) => {
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Mahmoud’s Corner/);
+  await expect(page.getByRole('link', { name: 'Find the truck' })).toBeInViewport({ ratio: 1 });
+  expect(await page.locator('.cta > *').evaluateAll(e => e.every(x => getComputedStyle(x).opacity === '1'))).toBe(true);
+};
+test.beforeEach(({ page }) => listen(page));
+
+test('first visit plays to the end, then remembers', async ({ page }) => {
+  await page.goto('/'); await state(page, 'playing'); await state(page, 'done');
+  const names = (await events(page)).map(e => e.name);
+  expect(names[0]).toBe('start'); expect(names).not.toContain('error'); expect(names.at(-1)).toMatch(/complete|skip/);
+  expect(await page.evaluate(() => localStorage.getItem('mc-intro-v1'))).toBeTruthy(); await usable(page);
+});
+test('returning visitor gets the page at once and downloads no animation code', async ({ page }) => {
+  const files: string[] = []; page.on('request', r => files.push(r.url())); await seen(page);
+  await page.goto('/'); await state(page, 'done', 3000); await usable(page);
+  expect((await events(page)).map(e => e.name)).toEqual(['rest']); expect(files.filter(f => /timeline/.test(f))).toEqual([]);
+});
+test('skip button finishes and moves focus to the first link', async ({ page }) => {
+  await page.goto('/'); await state(page, 'playing'); await page.getByRole('button', { name: 'Skip intro' }).click(); await state(page, 'done', 1000);
+  await usable(page); await expect(page.getByRole('link', { name: 'See the menu' })).toBeFocused(); await expect(page.getByRole('button', { name: 'Skip intro' })).toBeHidden();
+});
+test('Escape finishes', async ({ page }) => { await page.goto('/'); await state(page, 'playing'); await page.keyboard.press('Escape'); await state(page, 'done', 1000); await usable(page); });
+test('tabbing to a link mid-intro finishes, so focus is never on something invisible', async ({ page }) => {
+  await page.goto('/'); await state(page, 'playing'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await state(page, 'done', 1000);
+  await expect(page.getByRole('link', { name: 'See the menu' })).toBeFocused(); await usable(page);
+});
+test('reduced motion: finished scene, nothing moving', async ({ browser }) => {
+  const page = await browser.newPage({ reducedMotion: 'reduce' }); await page.goto('/'); await state(page, 'done', 3000); await usable(page);
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0); await page.close();
+});
+test('animation code fails to download: finished scene and an error event', async ({ page }) => {
+  await page.route(/timeline/, r => r.abort()); await page.goto('/'); await state(page, 'done', 6000); await usable(page);
+  expect((await events(page)).map(e => e.name)).toEqual(['error', 'rest']); await expect(page.locator('.head img')).toBeVisible();
+});
+test('page script never arrives: still picture within 6 seconds', async ({ page }) => {
+  await page.route(/\/_astro\/.*\.js/, r => r.abort()); await page.goto('/'); await state(page, 'done', 6500);
+  await expect(page.locator('html')).toHaveAttribute('data-intro', 'failed'); await usable(page);
+  await expect.poll(() => page.locator('.poster img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(800);
+});
+test('JavaScript off: still picture, name and links', async ({ browser }) => {
+  const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage(); await page.goto('/');
+  await expect(page.locator('.poster img')).toBeVisible(); await expect(page.getByRole('link', { name: 'Find the truck' })).toBeVisible(); await expect(page.getByRole('button')).toHaveCount(0);
+});
+test('storage blocked (private browsing): still plays', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } }));
+  await page.goto('/'); await state(page, 'playing'); await page.keyboard.press('Escape'); await state(page, 'done', 1000); await usable(page);
+});
+test('a missing picture does not stop the intro', async ({ page }) => {
+  await page.route(/kofta1/, r => r.fulfill({ status: 404 })); await page.goto('/'); await state(page, 'playing'); await state(page, 'done'); await usable(page);
+  expect((await events(page)).map(e => e.name)).not.toContain('error');
+});
+test('replay plays again and rests again', async ({ page }) => {
+  await seen(page); await page.goto('/'); await state(page, 'done', 3000); await page.getByRole('button', { name: 'Replay' }).click(); await state(page, 'playing'); await page.keyboard.press('Escape'); await state(page, 'done', 1000); await usable(page);
+});
+test('the animation ends on exactly the picture returning visitors see', async ({ page, context }) => {
+  const freeze = (p: Page) => p.addStyleTag({ content: '*{animation:none!important;outline:none!important}.smoke{display:none}' });
+  await page.goto('/'); await state(page, 'playing'); await freeze(page); await page.keyboard.press('Escape'); await state(page, 'done', 1000); await page.waitForTimeout(150);
+  const other = await context.newPage(); await other.setViewportSize({ width: 1280, height: 800 }); await other.goto('/?intro=skip'); await state(other, 'done', 3000); await freeze(other); await other.waitForTimeout(150);
+  const [a, b] = await Promise.all([page.screenshot(), other.screenshot()].map(async s => sharp(await s).removeAlpha().greyscale().raw().toBuffer()));
+  let off = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 24) off++;
+  expect(off / a.length).toBeLessThan(0.002);
+});
+test('the platter never leaves his hands', async ({ page }) => {
+  await page.goto('/?intro=skip#debug'); await state(page, 'done'); const bar = page.getByLabel('Scrub through the animation');
+  /** Dish and thumbs measured against the hoodie, in hoodie widths. */
+  const grip = () => page.evaluate(() => {
+    const [coat, thumbs, dish] = ['.man > img:first-child', '.man > img:last-child', '#dish'].map(s => document.querySelector(s)!.getBoundingClientRect());
+    return [dish.left - coat.left, dish.top - coat.top, thumbs.left - coat.left, thumbs.top - coat.top, dish.width].map(v => v / coat.width);
+  });
+  const rest = await grip();
+  for (const at of [450, 465, 480, 500, 540, 600, 680, 760, 800, 840]) {
+    await bar.fill(String(at)); (await grip()).forEach((v, i) => expect(Math.abs(v - rest[i]), `measure ${i} at ${at / 10}%`).toBeLessThan(0.02));
+  }
+});
+test('first visit downloads less than 900 KB', async ({ page }) => {
+  let bytes = 0; const sizes: Promise<unknown>[] = [];
+  page.on('response', r => sizes.push(r.body().then(b => { bytes += b.length; }).catch(() => {})));
+  await page.goto('/'); await state(page, 'playing'); await page.waitForLoadState('networkidle'); await Promise.all(sizes);
+  console.log(`first visit: ${Math.round(bytes / 1024)} KB before compression`); expect(bytes).toBeLessThan(900 * 1024);
+});
+for (const [w, h] of [[1920, 1080], [1024, 768], [820, 1180], [390, 844], [360, 640], [844, 390]])
+  test(`fits ${w}x${h}`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h }); await seen(page); await page.goto('/'); await state(page, 'done', 3000); await usable(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    for (const s of ['.sign.up', '.sign.lo', '.head', '.dish']) await expect(page.locator(s).first()).toBeInViewport({ ratio: 0.98 });
+    const [road, text] = await Promise.all([page.locator('.road i').last().boundingBox(), page.locator('.cta p').boundingBox()]); expect(road!.y + road!.height).toBeLessThanOrEqual(text!.y);
+  });

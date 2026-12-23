@@ -1,0 +1,30 @@
+---
+/**
+ * The man from the logo, holding the platter. Laid out in logo units and scaled .42, so his waist meets the window sill at (1125, 452).
+ * Order matters: hoodie and hands, then the dish, then the thumbs over its rim. They share one parent, so the grip can never slip.
+ */
+import head from '../../assets/intro/head.webp';
+import torso from '../../assets/intro/torso.webp';
+import thumbs from '../../assets/intro/thumbs.webp';
+import Platter from './Platter.astro';
+import man from '../../assets/intro/man.json';
+const S = 0.42, OX = 670.1, OY = 1129.9;
+const place = ([x, y, x2, y2]: number[]) => `left:${((x - OX) * S).toFixed(2)}px;top:${((y - OY) * S).toFixed(2)}px;width:${((x2 - x) * S).toFixed(2)}px;height:${((y2 - y) * S).toFixed(2)}px`;
+const [hx, hy, hx2, hy2] = man.head;
+---
+<div class="manclip" id="manclip">
+  <div class="man" id="man">
+    <img src={torso.src} style={place(man.torso)} alt="" width={torso.width} height={torso.height} />
+    <div class="head" id="head" style={place(man.head)}>
+      <div class="bob">
+        <img src={head.src} alt="" width={head.width} height={head.height} />
+        <svg viewBox={`${hx} ${hy} ${hx2 - hx} ${hy2 - hy}`} class="lids">
+          <g class="lid" id="lidL"><path d="M352 436Q366 417 391 418Q416 420 424 440Q408 455 385 457Q362 456 352 436Z" fill="#D08B5C" /><path d="M354 441Q386 462 423 442" fill="none" stroke="#3B1C14" stroke-width="3.500" stroke-linecap="round" /></g>
+          <g class="lid" id="lidR"><path d="M488 412Q502 394 526 393Q552 397 562 412Q546 432 520 433Q498 430 488 412Z" fill="#CE8757" /><path d="M491 418Q526 440 561 414" fill="none" stroke="#3B1C14" stroke-width="3.500" stroke-linecap="round" /></g>
+        </svg>
+      </div>
+    </div>
+    <Platter />
+    <img src={thumbs.src} style={place(man.thumbs)} alt="" width={thumbs.width} height={thumbs.height} />
+  </div>
+</div>

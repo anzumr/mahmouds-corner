@@ -1,0 +1,20 @@
+---
+/** The logo badge as painted on the truck: cap, portrait and signs, rebuilt from the clean artwork. Units: logo x3. */
+import head from '../../assets/intro/head.webp';
+import bust from '../../assets/intro/bust.webp';
+import man from '../../assets/intro/man.json';
+import { cap } from '../../intro/scenery';
+const box = ([x, y, x2, y2]: number[]) => ({ x, y, width: x2 - x, height: y2 - y });
+---
+<svg class="badge" viewBox="40 -60 1420 1460" width="206" height="212">
+  <g transform="translate(670 740)" set:html={cap(false)} />
+  <g transform="rotate(5 940 600)"><path d="M925 440h40v230h-40z" fill="#C3CDD4" /></g>
+  <image href={bust.src} {...box(man.bust)} />
+  <image href={head.src} {...box(man.head)} />
+  <g class="mini" text-anchor="middle">
+    <g transform="rotate(27 1000 150)"><rect x="700" y="62" width="610" height="184" rx="30" fill="#49A97B" stroke="#1C5239" stroke-width="8" /><rect x="718" y="80" width="574" height="148" rx="20" fill="none" stroke="#fff" stroke-width="9" /><text x="1005" y="186">MAHMOUD’S</text></g>
+    <g transform="rotate(4 1000 380)"><rect x="690" y="284" width="630" height="196" rx="30" fill="#2C7A56" stroke="#1C5239" stroke-width="8" /><rect x="708" y="302" width="594" height="160" rx="20" fill="none" stroke="#fff" stroke-width="9" /><text x="1005" y="414">CORNER</text></g>
+  </g>
+  <path d="M462 1222Q670 1296 860 1222L850 1330Q670 1400 474 1330Z" fill="#fff" stroke="#12304A" stroke-width="9" />
+  <text class="est" x="664" y="1342" text-anchor="middle">EST 1983</text>
+</svg>

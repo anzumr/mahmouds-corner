@@ -1,0 +1,17 @@
+---
+/** A platter from above, with toothpick flags naming what the board says comes with it. Flags repeat the section's note, so they are decorative. */
+import { Image } from 'astro:assets';
+import platter from '../../assets/menu/platter.webp';
+/** x, y: where the toothpick goes in, in percent of the picture. left: the flag flies to the left. up: stick length. */
+const flags = [
+  { text: 'Lettuce and tomatoes', x: 15, y: 26, left: true, up: 1.1 },
+  { text: 'Fried eggplant', x: 25, y: 28, up: 1.35 },
+  { text: 'Your pick of meat or falafel', x: 56, y: 53, up: 1.5 },
+  { text: 'Brown or yellow rice underneath', x: 19, y: 77, up: 1.2 },
+  { text: 'French fries', x: 66, y: 87, up: 1.3 },
+];
+---
+<div class="plate" aria-hidden="true">
+  <Image class="platter" src={platter} alt="" widths={[420, 700, 1001]} sizes="(max-width: 760px) 88vw, (max-width: 1240px) 46vw, 640px" quality={82} loading="eager" fetchpriority="high" />
+  {flags.map((f, i) => <span class:list={['flag', f.left && 'left']} style={`left:${f.x}%;top:${f.y}%;--up:${f.up};--i:${i}`}><b>{f.text}</b></span>)}
+</div>
