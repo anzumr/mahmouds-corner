@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { devices, expect, test, type Page } from '@playwright/test';
 import sharp from 'sharp';
 import { actions, site } from '../../src/config/site';
 
@@ -44,9 +44,13 @@ test('tabbing to a link mid-intro finishes, so focus is never on something invis
   await page.goto('/'); await state(page, 'playing'); await page.keyboard.press('Tab'); await state(page, 'done', 1000);
   await expect(page.getByRole('link', { name: 'See the menu' })).toBeFocused(); await usable(page);
 });
-test('reduced motion: finished scene, nothing moving', async ({ browser }) => {
-  const page = await browser.newPage({ reducedMotion: 'reduce' }); await page.goto('/'); await state(page, 'done', 3000); await usable(page);
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0); expect(await page.locator('html').getAttribute('data-why')).toBe('this device asks for less motion'); await page.close();
+test('a phone set to reduce motion gets the whole thing: the intro, then a scene that is still alive', async ({ browser }) => {
+  const page = await browser.newPage({ ...devices['iPhone 14'], defaultBrowserType: undefined, reducedMotion: 'reduce' } as any); await listen(page); await page.goto('/');
+  expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true); await state(page, 'playing');
+  const truck = () => page.locator('#truck').evaluate(e => e.style.transform); const from = await truck(); await expect.poll(truck).not.toBe(from);
+  await state(page, 'done'); expect((await events(page)).map(e => e.name).filter(n => n !== 'lite')).toEqual(['start', 'complete']); await usable(page);
+  const moving = await page.evaluate(() => [...new Set(document.getAnimations().map(a => (a as CSSAnimation).animationName))]); for (const m of ['turn', 'bob', 'blink']) expect(moving).toContain(m);
+  await page.reload(); await state(page, 'playing'); await page.close();
 });
 test('animation code fails to download: finished scene and an error event', async ({ page }) => {
   await page.route(/timeline/, r => r.abort()); await page.goto('/'); await state(page, 'done', 6000); await usable(page);

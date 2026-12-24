@@ -1,4 +1,4 @@
-/** Review controls, loaded only with #debug in the address: play, half speed, scrub, frame time and the event log. */
+/** Review controls, loaded only with ?debug (or #debug) in the address: play, half speed, scrub, frame time and the event log. */
 import '../styles/debug.css';
 import { load, log, monitor, play } from './boot';
 

@@ -121,12 +121,10 @@ html:not([data-intro]) .world,[data-intro=failed] .world{display:none}
 @keyframes bob{to{transform:translateY(1.6px)}}
 @keyframes smoke{0%{transform:translate(0,14px) scale(.3);opacity:.85}to{transform:translate(90px,-190px) scale(1.8);opacity:0}}
 @keyframes blink{0%,96.500%,to{opacity:0}97.300%,98.900%{opacity:1}}
-@media(prefers-reduced-motion:no-preference){
-  .spit i{animation:turn 9s linear infinite}
-  .bob{animation:bob 1.5s ease-in-out infinite alternate}
-  .smoke i{animation:smoke 3.2s calc(var(--i)*-.355s) ease-out infinite}
-  [data-state=done] .lid{animation:blink 4.3s 1.5s infinite}
-}
+.spit i{animation:turn 9s linear infinite}
+.bob{animation:bob 1.5s ease-in-out infinite alternate}
+.smoke i{animation:smoke 3.2s calc(var(--i)*-.355s) ease-out infinite}
+[data-state=done] .lid{animation:blink 4.3s 1.5s infinite}
 /* a device that cannot keep up loses the extras, not the story */
 [data-lite] .smoke,[data-lite] .birds,[data-lite] .dust{display:none}
 [data-lite] .spit i,[data-lite] .bob{animation:none}

@@ -10,8 +10,7 @@ import { at } from '../../config/url';
     var r = document.documentElement, q = location.search, seen = false;
     try { seen = sessionStorage.getItem(KEY) !== null; } catch (e) {}
     var nav = performance.getEntriesByType('navigation')[0], how = nav ? nav.type : '', fromSite = document.referrer.indexOf(location.origin + HOME) === 0;
-    var why = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'this device asks for less motion'
-      : /[?&]intro=play\b/.test(q) ? ''
+    var why = /[?&]intro=play\b/.test(q) ? ''
       : /[?&]intro=skip\b/.test(q) ? 'the address says skip'
       : seen && how !== 'reload' && (fromSite || how === 'back_forward') ? 'back from another page' : '';
     r.dataset.intro = why ? 'still' : 'play'; r.dataset.why = why;

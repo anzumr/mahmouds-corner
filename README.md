@@ -52,17 +52,17 @@ GitHub does not allow Pages as the permanent home of an online business, so move
 |---|---|
 | Opens or refreshes the site | The full intro, about 7.6 seconds. No skip button; on a keyboard, Escape or Tab ends it |
 | Comes back to the home page from another page | The finished scene at once. No animation code is downloaded |
-| Asks for reduced motion | The finished scene, nothing moving |
+| Phone set to reduce motion | The full intro too: the owner wants it to play whatever the phone's settings. The menu page's flags and the fade between pages still respect the setting |
 | Slow device | Smoke, birds and dust are dropped. If it still cannot keep up, the intro ends early |
 | Animation code fails to load | The finished scene |
 | Page script never arrives, or JavaScript is off | A still picture with the name and buttons |
 
-`/?intro=skip` goes straight to the finished scene and `/?intro=play` always plays it, except on a device that asks for less motion.
-If it did not play on someone's phone, open `/#debug` there: the bar says why.
+`/?intro=skip` goes straight to the finished scene and `/?intro=play` always plays it.
+If it did not play on someone's phone, open `/?debug` there: the bar says why. Browsers may keep a page for 10 minutes, so someone who opened the site just before an update sees the old one until they refresh.
 
 ## See what is going on
 
-- `/#debug` opens review controls: play, half speed, scrub, frame time and the last event.
+- `/?debug` opens review controls: play, half speed, scrub, frame time and the last event.
 - Every step fires an `mc:intro` event on `window` (`start`, `complete`, `skip`, `lite`, `error`, `rest`) and a matching `performance.mark`. Hook analytics onto that event to learn how many people finish, skip or fail.
 
 ## Where things are
