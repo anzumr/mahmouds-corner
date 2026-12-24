@@ -6,7 +6,7 @@ import Story from '../components/home/Story.astro';
 import Footer from '../components/page/Footer.astro';
 import { business, site } from '../config/site';
 ---
-<Base title="Mahmoud’s Corner: Egyptian-style halal over rice in Astoria, Queens" description="Egyptian-style halal meat over rice from the blue truck at 34th Ave and Steinway St in Astoria, Queens. On the corner since 1983.">
+<Base home title="Mahmoud’s Corner: Egyptian-style halal over rice in Astoria, Queens" description="Egyptian-style halal meat over rice from the blue truck at 34th Ave and Steinway St in Astoria, Queens. On the corner since 1983.">
   <IntroGate slot="head" />
   <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(business(site)).replace(/</g, '\\u003c')} />
   <main><Opening site={site} />{site.story && <Story text={site.story} film={site.film} />}</main>

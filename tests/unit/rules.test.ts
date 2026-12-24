@@ -1,25 +1,22 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { choose, readSeen, writeSeen } from '../../src/intro/visit';
+import { choose, writeSeen } from '../../src/intro/visit';
 import { FrameMonitor } from '../../src/intro/health';
 import { actions, business, mapHref, openingTimes, site as real, type Site } from '../../src/config/site';
 
 describe('who gets the intro', () => {
-  const base = { seen: false, force: null, fromSite: false, arrival: 'navigate' };
+  const base = { note: null, force: null, fromSite: false, arrival: 'navigate' };
   const mode = (o: Partial<Parameters<typeof choose>[0]>) => choose({ ...base, ...o }).mode;
-  it('plays when the site is opened, seen before or not', () => { expect(mode({})).toBe('play'); expect(mode({ seen: true })).toBe('play'); });
-  it('plays on a refresh, even of a home page reached from the menu', () => expect(mode({ seen: true, fromSite: true, arrival: 'reload' })).toBe('play'));
+  it('plays when the site is opened, whatever this tab did before', () => { for (const note of [null, 'home', 'away'] as const) expect(mode({ note })).toBe('play'); });
+  it('plays on every refresh, even of a home page reached from the menu', () => { for (const note of [null, 'home', 'away'] as const) expect(mode({ note, fromSite: true, arrival: 'reload' })).toBe('play'); });
+  it('plays when a phone reopens a tab it dropped, which looks like the back button', () => { expect(mode({ note: 'home', arrival: 'back_forward' })).toBe('play'); expect(mode({ note: 'home', fromSite: true, arrival: 'back_forward' })).toBe('play'); });
   it('plays on the first trip home for someone who started on the menu', () => expect(mode({ fromSite: true })).toBe('play'));
-  it('rests when coming back from another page', () => { expect(mode({ seen: true, fromSite: true })).toBe('still'); expect(mode({ seen: true, arrival: 'back_forward' })).toBe('still'); });
-  it('follows the address', () => { expect(mode({ force: 'skip' })).toBe('still'); expect(mode({ seen: true, fromSite: true, force: 'play' })).toBe('play'); });
-  it('says why when it rests', () => expect(choose({ ...base, seen: true, fromSite: true })).toEqual({ mode: 'still', why: 'back from another page' }));
+  it('rests when coming back from another page, and says why', () => { expect(choose({ ...base, note: 'away', fromSite: true })).toEqual({ mode: 'still', why: 'back from another page' }); expect(mode({ note: 'away', arrival: 'back_forward' })).toBe('still'); });
+  it('follows the address', () => { expect(mode({ force: 'skip' })).toBe('still'); expect(mode({ note: 'away', fromSite: true, force: 'play' })).toBe('play'); });
   it('has no rule about device settings, here or in the page head', () => {
     for (const f of ['src/intro/visit.ts', 'src/components/intro/IntroGate.astro', 'src/styles/intro.css']) expect(readFileSync(f, 'utf8'), f).not.toMatch(/prefers-reduced-motion|saveData/);
   });
-  it('counts blocked storage as not seen', () => {
-    const broken = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } };
-    expect(readSeen(broken)).toBe(false); expect(() => writeSeen(broken)).not.toThrow();
-  });
+  it('survives blocked storage', () => expect(() => writeSeen({ setItem() { throw new Error('blocked'); } })).not.toThrow());
 });
 
 describe('FrameMonitor', () => {

@@ -29,6 +29,28 @@ test('coming back from another page: the finished scene at once, and no animatio
   const files: string[] = []; page.on('request', r => files.push(r.url())); await page.locator('.home').click(); await state(page, 'done', 3000); await usable(page);
   expect((await events(page)).map(e => [e.name, e.detail])).toEqual([['rest', 'back from another page']]); expect(files.filter(f => /timeline/.test(f))).toEqual([]);
 });
+test('a tab the phone dropped and reopens later plays again: it looks like the back button, but nobody came from another page', async ({ page }) => {
+  await page.goto('/'); await state(page, 'playing'); await page.keyboard.press('Escape'); await state(page, 'done', 1000);
+  await page.goto('data:text/html,elsewhere'); await page.goBack();
+  expect(await page.evaluate(() => (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).type)).toBe('back_forward'); await state(page, 'playing', 4000);
+});
+test('every other page counts as another page', async ({ page }) => {
+  await page.goto('/'); await state(page, 'playing'); await page.keyboard.press('Escape'); await state(page, 'done', 1000);
+  for (const p of ['/menu/', '/visit/', '/no-such-page/']) {
+    await page.goto(p); await page.locator('a[href$="/"]').filter({ hasNotText: /menu|truck/i }).first().evaluate(a => { (a as HTMLAnchorElement).href = '/'; (a as HTMLElement).click(); }); await page.waitForURL(u => u.pathname === '/');
+    await state(page, 'done', 3000); expect((await events(page)).map(e => e.name), p).toEqual(['rest']);
+  }
+});
+test('the back button from the menu rests, then a refresh plays', async ({ page }) => {
+  await page.goto('/'); await state(page, 'playing'); await page.keyboard.press('Escape'); await state(page, 'done', 1000);
+  await page.getByRole('link', { name: 'See the menu' }).click(); await page.waitForURL('**/menu/'); await page.goBack(); await state(page, 'done', 3000); expect((await events(page)).map(e => e.name)).toEqual(['rest']);
+  await page.reload(); await state(page, 'playing', 4000);
+});
+test('coming back through a link rests once; opening or refreshing after that plays', async ({ page }) => {
+  await page.goto('/'); await state(page, 'playing'); await page.keyboard.press('Escape'); await state(page, 'done', 1000);
+  await page.getByRole('link', { name: 'See the menu' }).click(); await page.waitForURL('**/menu/'); await page.locator('.home').click(); await state(page, 'done', 3000);
+  await page.reload(); await state(page, 'playing', 4000); await page.keyboard.press('Escape'); await page.goto('/menu/'); await page.goto('/'); await state(page, 'playing', 4000);
+});
 test('someone who starts on the menu sees it on their first trip home', async ({ page }) => {
   await page.goto('/menu/'); await page.locator('.home').click(); await state(page, 'playing');
 });

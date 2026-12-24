@@ -50,7 +50,7 @@ GitHub does not allow Pages as the permanent home of an online business, so move
 
 | Visitor | Gets |
 |---|---|
-| Opens or refreshes the site | The full intro, about 7.6 seconds. No skip button; on a keyboard, Escape or Tab ends it |
+| Opens or refreshes the site, or returns to a tab the phone had dropped | The full intro, about 7.6 seconds. No skip button; on a keyboard, Escape or Tab ends it |
 | Comes back to the home page from another page | The finished scene at once. No animation code is downloaded |
 | Phone set to reduce motion | The full intro too: the owner wants it to play whatever the phone's settings. The menu page's flags and the fade between pages still respect the setting |
 | Slow device | Smoke, birds and dust are dropped. If it still cannot keep up, the intro ends early |

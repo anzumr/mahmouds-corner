@@ -1,0 +1,7 @@
+---
+/** On every page but home: leaves a note for this tab that someone who has seen the intro is now on another page. Home uses the note up. */
+import { SEEN_KEY } from '../../intro/visit';
+---
+<script is:inline define:vars={{ KEY: SEEN_KEY }}>
+  addEventListener('pageshow', function () { try { if (sessionStorage.getItem(KEY)) sessionStorage.setItem(KEY, 'away'); } catch (e) {} });
+</script>

@@ -7,12 +7,13 @@ import { at } from '../../config/url';
     If the page's script never takes over within 5 s, the still picture is shown instead of an empty street. */}
 <script is:inline define:vars={{ KEY: SEEN_KEY, HOME: at('/') }}>
   (function () {
-    var r = document.documentElement, q = location.search, seen = false;
-    try { seen = sessionStorage.getItem(KEY) !== null; } catch (e) {}
+    var r = document.documentElement, q = location.search, note = null;
+    function useNote() { try { if ((note = sessionStorage.getItem(KEY))) sessionStorage.setItem(KEY, 'home'); } catch (e) {} }
+    useNote(); var was = note; addEventListener('pageshow', useNote);
     var nav = performance.getEntriesByType('navigation')[0], how = nav ? nav.type : '', fromSite = document.referrer.indexOf(location.origin + HOME) === 0;
     var why = /[?&]intro=play\b/.test(q) ? ''
       : /[?&]intro=skip\b/.test(q) ? 'the address says skip'
-      : seen && how !== 'reload' && (fromSite || how === 'back_forward') ? 'back from another page' : '';
+      : was === 'away' && how !== 'reload' && (fromSite || how === 'back_forward') ? 'back from another page' : '';
     r.dataset.intro = why ? 'still' : 'play'; r.dataset.why = why;
     r.dataset.state = 'loading';
     setTimeout(function () { if (r.dataset.state === 'loading') { r.dataset.intro = 'failed'; r.dataset.state = 'done'; } }, 5000);
