@@ -7,7 +7,6 @@ type Log = { name: string; at: number; detail?: string };
 const listen = (page: Page) => page.addInitScript(() => { const w = window as any; w.__log = []; addEventListener('mc:intro', e => w.__log.push((e as CustomEvent).detail)); });
 const events = (page: Page) => page.evaluate(() => (window as any).__log as Log[]);
 const state = (page: Page, s: string, timeout = 15_000) => expect(page.locator('html')).toHaveAttribute('data-state', s, { timeout });
-const seen = (page: Page) => page.addInitScript(() => localStorage.setItem('mc-intro-v1', '1'));
 const usable = async (page: Page) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Mahmoud’s Corner/);
   for (const a of actions(site)) await expect(page.getByRole('link', { name: a.label })).toBeInViewport({ ratio: 1 });
@@ -15,16 +14,26 @@ const usable = async (page: Page) => {
 };
 test.beforeEach(({ page }) => listen(page));
 
-test('first visit plays to the end, then remembers', async ({ page }) => {
+test('plays to the end', async ({ page }) => {
   await page.goto('/'); await state(page, 'playing'); await state(page, 'done');
   const names = (await events(page)).map(e => e.name);
-  expect(names[0]).toBe('start'); expect(names).not.toContain('error'); expect(names.at(-1)).toMatch(/complete|skip/);
-  expect(await page.evaluate(() => localStorage.getItem('mc-intro-v1'))).toBeTruthy(); await usable(page);
+  expect(names[0]).toBe('start'); expect(names).not.toContain('error'); expect(names.at(-1)).toMatch(/complete|skip/); await usable(page);
 });
-test('returning visitor gets the page at once and downloads no animation code', async ({ page }) => {
-  const files: string[] = []; page.on('request', r => files.push(r.url())); await seen(page);
-  await page.goto('/'); await state(page, 'done', 3000); await usable(page);
-  expect((await events(page)).map(e => e.name)).toEqual(['rest']); expect(files.filter(f => /timeline/.test(f))).toEqual([]);
+test('plays again every time the site is opened or refreshed', async ({ page }) => {
+  const played = async () => { await state(page, 'playing', 4000); await page.keyboard.press('Escape'); await state(page, 'done', 1000); };
+  await page.goto('/'); await played(); await page.goto('about:blank'); await page.goto('/'); await played(); await page.reload(); await played();
+});
+test('coming back from another page: the finished scene at once, and no animation code', async ({ page }) => {
+  await page.goto('/'); await state(page, 'playing'); await page.keyboard.press('Escape'); await state(page, 'done', 1000);
+  await page.getByRole('link', { name: 'See the menu' }).click(); await page.waitForURL('**/menu/');
+  const files: string[] = []; page.on('request', r => files.push(r.url())); await page.locator('.home').click(); await state(page, 'done', 3000); await usable(page);
+  expect((await events(page)).map(e => [e.name, e.detail])).toEqual([['rest', 'back from another page']]); expect(files.filter(f => /timeline/.test(f))).toEqual([]);
+});
+test('someone who starts on the menu sees it on their first trip home', async ({ page }) => {
+  await page.goto('/menu/'); await page.locator('.home').click(); await state(page, 'playing');
+});
+test('data saver does not stop it', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } })); await page.goto('/'); await state(page, 'playing');
 });
 test('no buttons over the scene, during the intro or after it', async ({ page }) => {
   await page.goto('/'); const over = page.locator('#stage').getByRole('button'); await state(page, 'playing'); await expect(over).toHaveCount(0);
@@ -37,7 +46,7 @@ test('tabbing to a link mid-intro finishes, so focus is never on something invis
 });
 test('reduced motion: finished scene, nothing moving', async ({ browser }) => {
   const page = await browser.newPage({ reducedMotion: 'reduce' }); await page.goto('/'); await state(page, 'done', 3000); await usable(page);
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0); await page.close();
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0); expect(await page.locator('html').getAttribute('data-why')).toBe('this device asks for less motion'); await page.close();
 });
 test('animation code fails to download: finished scene and an error event', async ({ page }) => {
   await page.route(/timeline/, r => r.abort()); await page.goto('/'); await state(page, 'done', 6000); await usable(page);
@@ -53,15 +62,15 @@ test('JavaScript off: still picture, name and links', async ({ browser }) => {
   await expect(page.locator('.poster img')).toBeVisible(); await expect(page.getByRole('link', { name: 'Find the truck' })).toBeVisible(); await expect(page.getByRole('button')).toHaveCount(0); await expect(page.locator('.film video')).toHaveAttribute('controls');
 });
 test('storage blocked (private browsing): still plays', async ({ page }) => {
-  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } }));
+  await page.addInitScript(() => Object.defineProperty(window, 'sessionStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } }));
   await page.goto('/'); await state(page, 'playing'); await page.keyboard.press('Escape'); await state(page, 'done', 1000); await usable(page);
 });
 test('a missing picture does not stop the intro', async ({ page }) => {
   await page.route(/kofta1/, r => r.fulfill({ status: 404 })); await page.goto('/'); await state(page, 'playing'); await state(page, 'done'); await usable(page);
   expect((await events(page)).map(e => e.name)).not.toContain('error');
 });
-test('a link ending in ?intro=play plays it again, even for a returning visitor', async ({ page }) => {
-  await seen(page); await page.goto('/?intro=play'); await state(page, 'playing'); await page.keyboard.press('Escape'); await state(page, 'done', 1000); await usable(page);
+test('a link ending in ?intro=play plays it', async ({ page }) => {
+  await page.goto('/?intro=play'); await state(page, 'playing'); await page.keyboard.press('Escape'); await state(page, 'done', 1000); await usable(page);
 });
 test('the animation ends on exactly the picture returning visitors see', async ({ page, context }) => {
   const freeze = (p: Page) => p.addStyleTag({ content: '*{animation:none!important;outline:none!important}.smoke{display:none}' });
@@ -84,20 +93,20 @@ test('the platter never leaves his hands', async ({ page }) => {
   }
 });
 test('below the scene: who Mahmoud is, and the next section peeks in to say there is more', async ({ page }) => {
-  await seen(page); await page.goto('/'); await state(page, 'done', 3000);
+  await page.goto('/?intro=skip'); await state(page, 'done', 3000);
   const top = await page.locator('.story').evaluate(e => innerHeight - e.getBoundingClientRect().top); expect(top).toBeGreaterThan(10); expect(top).toBeLessThan(60);
   await page.locator('.story').scrollIntoViewIfNeeded(); await expect(page.getByRole('heading', { name: 'Meet Mahmoud' })).toBeVisible(); await expect(page.locator('.story')).toContainText('1983');
 });
 test('the video downloads and plays, with sound, only once someone presses play', async ({ page }) => {
-  const films: string[] = []; page.on('request', r => /\.mp4/.test(r.url()) && films.push(r.url())); await seen(page);
-  await page.goto('/'); await state(page, 'done', 3000); const play = page.getByRole('button', { name: 'Watch the video' }), video = page.locator('.film video');
+  const films: string[] = []; page.on('request', r => /\.mp4/.test(r.url()) && films.push(r.url()));
+  await page.goto('/?intro=skip'); await state(page, 'done', 3000); const play = page.getByRole('button', { name: 'Watch the video' }), video = page.locator('.film video');
   await play.scrollIntoViewIfNeeded(); await page.waitForTimeout(400); expect(films).toEqual([]);
   await expect(page.locator('.film figcaption')).toHaveText('Video by Workers Club NYC, by Bandana');
   await play.click(); await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.4);
   expect(await video.evaluate((v: HTMLVideoElement) => [v.muted, v.controls, v.paused, Math.round(v.duration)])).toEqual([false, true, false, 82]); await expect(play).toBeHidden(); await expect(video).toBeFocused();
 });
 test('a video that cannot load says so and can be tried again', async ({ page }) => {
-  await page.route(/\.mp4/, r => r.abort()); await seen(page); await page.goto('/'); await state(page, 'done', 3000);
+  await page.route(/\.mp4/, r => r.abort()); await page.goto('/?intro=skip'); await state(page, 'done', 3000);
   await page.getByRole('button', { name: 'Watch the video' }).click(); const again = page.getByRole('button', { name: 'Try again' }); await expect(again).toBeFocused();
   await page.unroute(/\.mp4/); await again.click(); await expect.poll(() => page.locator('.film video').evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.2);
 });
@@ -111,7 +120,7 @@ test('first visit: the intro needs less than 900 KB, the whole page less than 10
 });
 for (const [w, h] of [[1920, 1080], [1024, 768], [820, 1180], [390, 844], [360, 640], [844, 390]])
   test(`fits ${w}x${h}`, async ({ page }) => {
-    await page.setViewportSize({ width: w, height: h }); await seen(page); await page.goto('/'); await state(page, 'done', 3000); await usable(page);
+    await page.setViewportSize({ width: w, height: h }); await page.goto('/?intro=skip'); await state(page, 'done', 3000); await usable(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     for (const s of ['.sign.up', '.sign.lo', '.head', '.dish']) await expect(page.locator(s).first()).toBeInViewport({ ratio: 0.98 });
     const [road, text] = await Promise.all([page.locator('.road i').last().boundingBox(), page.locator('.cta p').boundingBox()]); expect(road!.y + road!.height).toBeLessThanOrEqual(text!.y);

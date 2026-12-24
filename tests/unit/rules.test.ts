@@ -1,16 +1,19 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { decideMode, readSeen, writeSeen } from '../../src/intro/visit';
+import { choose, readSeen, writeSeen } from '../../src/intro/visit';
 import { FrameMonitor } from '../../src/intro/health';
 import { actions, business, mapHref, openingTimes, site as real, type Site } from '../../src/config/site';
 
-describe('decideMode', () => {
-  const base = { seen: false, reduced: false, saveData: false, force: null };
-  it('plays on a first visit', () => expect(decideMode(base)).toBe('play'));
-  it.each([['seen'], ['reduced'], ['saveData']])('rests when %s', k => expect(decideMode({ ...base, [k]: true })).toBe('still'));
-  it('can be forced for a returning visitor', () => expect(decideMode({ ...base, seen: true, force: 'play' })).toBe('play'));
-  it('never overrides reduced motion', () => expect(decideMode({ ...base, reduced: true, force: 'play' })).toBe('still'));
-  it('treats blocked storage as a first visit', () => {
+describe('who gets the intro', () => {
+  const base = { seen: false, reduced: false, force: null, fromSite: false, arrival: 'navigate' };
+  const mode = (o: Partial<Parameters<typeof choose>[0]>) => choose({ ...base, ...o }).mode;
+  it('plays when the site is opened, seen before or not', () => { expect(mode({})).toBe('play'); expect(mode({ seen: true })).toBe('play'); });
+  it('plays on a refresh, even of a home page reached from the menu', () => expect(mode({ seen: true, fromSite: true, arrival: 'reload' })).toBe('play'));
+  it('plays on the first trip home for someone who started on the menu', () => expect(mode({ fromSite: true })).toBe('play'));
+  it('rests when coming back from another page', () => { expect(mode({ seen: true, fromSite: true })).toBe('still'); expect(mode({ seen: true, arrival: 'back_forward' })).toBe('still'); });
+  it('follows the address', () => { expect(mode({ force: 'skip' })).toBe('still'); expect(mode({ seen: true, fromSite: true, force: 'play' })).toBe('play'); });
+  it('never overrides reduced motion, and says so', () => expect(choose({ ...base, reduced: true, force: 'play' })).toEqual({ mode: 'still', why: 'this device asks for less motion' }));
+  it('counts blocked storage as not seen', () => {
     const broken = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } };
     expect(readSeen(broken)).toBe(false); expect(() => writeSeen(broken)).not.toThrow();
   });

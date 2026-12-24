@@ -50,7 +50,7 @@ for box, col in (((-520,-520,520,520),(196,202,208)), ((-492,-480,508,520),(212,
     d.ellipse([cx*K+box[0], cy*K+box[1], cx*K+box[2], cy*K+box[3]], fill=col)
 tray = P.copy(); tray.paste(fl, mask=inner); tray = tray.convert('RGBA'); tray.putalpha(rim)
 old = OUT / 'dish.json'; sauces = json.loads(old.read_text()).get('sauces') if old.exists() else None
-info = {'tray': save(tray, 'tray', K, SC, 80), 'bed': save(bed, 'bed', K, SC, 66)}
+info = {'tray': save(tray, 'tray', K, SC, 80), 'bed': save(bed, 'bed', K, SC, 50)}
 # same photo, same place: a small overlap hides the seams completely
 for n in M: M[n] = arr(img(M[n]).filter(ImageFilter.MaxFilter(7)))
 for n, m in M.items():

@@ -1,7 +1,7 @@
 /**
  * Runs the opening. Three rules:
  *  1. The resting scene must always be reachable: any failure lands there, never on an empty street.
- *  2. Returning visitors download no animation code; it is fetched only to play.
+ *  2. The animation code is fetched only to play, so coming back from another page costs nothing.
  *  3. Everything that happens is announced as an `mc:intro` event and a performance mark, so it can be measured.
  */
 import { cameraAt, isTall, signOffset, toTransform, type View } from './camera';
@@ -46,9 +46,9 @@ function finish(how: 'complete' | 'skip') {
   if (root.dataset.state !== 'playing') return;
   cancelAnimationFrame(frame);
   if (how === 'skip') intro!.tl.progress(1);
-  intro!.tl.pause(); root.dataset.state = 'done'; writeSeen(localStorageOrNull()); emit(how);
+  intro!.tl.pause(); root.dataset.state = 'done'; writeSeen(storageOrNothing()); emit(how);
 }
-const localStorageOrNull = () => { try { return localStorage; } catch { return { getItem: () => null, setItem: () => {} }; } };
+const storageOrNothing = () => { try { return sessionStorage; } catch { return { getItem: () => null, setItem: () => {} }; } };
 
 function watch() {
   let last = 0;
@@ -78,7 +78,7 @@ export async function play() {
   root.dataset.intro = 'play'; root.dataset.state = 'playing';
   emit('start'); watch();
 }
-function rest() { pose.cam = 2; pose.truck = 0; draw(); if (root.dataset.intro !== 'still') root.dataset.intro = 'still'; root.dataset.state = 'done'; emit('rest'); }
+function rest() { pose.cam = 2; pose.truck = 0; draw(); if (root.dataset.intro !== 'still') root.dataset.intro = 'still'; root.dataset.state = 'done'; emit('rest', root.dataset.why || undefined); }
 
 // No buttons over the scene, by choice. Escape, or tabbing to a link, still ends the intro for people using a keyboard.
 addEventListener('keydown', e => { if (e.key === 'Escape') finish('skip'); });
